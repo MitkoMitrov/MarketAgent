@@ -52,6 +52,47 @@ class CurationTests(unittest.TestCase):
         self.assertIn("Nvidia beats estimates, raises guidance (Yahoo, 3 articles)", prompt)
         self.assertIn("Cloud providers sign multi-year deals (Yahoo)\n", prompt)
 
+    def test_story_from_more_outlets_ranks_first_and_market_news_is_included(self):
+        snap = dict(self.snapshot)
+        snap["rss_news"] = [
+            {"headline": "Jensen Huang speaks at a robotics fair", "source": src, "summary": "",
+             "url": f"https://{src}/huang", "image": "", "timestamp": 400, "symbols": ["NVDA"], "category": "company"}
+            for src in ("CNBC", "Seeking Alpha")]
+        snap["market_news"] = [
+            {"headline": "Fed holds rates steady, signals two cuts", "source": "MarketWatch", "summary": "",
+             "url": "https://mw/fed", "image": "", "timestamp": 300}]
+        snap["rss_news"].append({"headline": "Fed holds rates steady, signals two cuts", "source": "CNBC",
+                                 "summary": "", "url": "https://cnbc/fed", "image": "", "timestamp": 310,
+                                 "symbols": [], "category": "market"})
+        curated = curate_for_ai(snap)
+        top = curated["news_by_stock"]["NVDA"][0]
+        self.assertEqual(top["headline"], "Jensen Huang speaks at a robotics fair")  # 3 outlets beat 3 Yahoo reposts
+        self.assertEqual(top["sources"], ["CNBC", "Seeking Alpha", "Yahoo"])
+        self.assertEqual([m["headline"] for m in curated["market_news"]], ["Fed holds rates steady, signals two cuts"])
+
+        prompt = format_for_prompt(curated)
+        self.assertIn("Jensen Huang speaks at a robotics fair (3 outlets: CNBC, Seeking Alpha, Yahoo; 3 articles)", prompt)
+        self.assertIn("📰 MARKET NEWS", prompt)
+        self.assertIn("Fed holds rates steady, signals two cuts (2 outlets: CNBC, MarketWatch; 2 articles)", prompt)
+
+    def test_prompt_includes_overview_and_stock_details(self):
+        snap = dict(self.snapshot)
+        snap["stocks"] = {"NVDA": {"name": "NVIDIA", "price": 180.0, "change_percent": 3.2, "pe_ratio": 45.25,
+                                   "52_week_low": 100.0, "52_week_high": 200.0, "beta": 1.7,
+                                   "industry": "Semiconductors"}}
+        snap["overview"] = {
+            "indices": [{"symbol": "SPY", "name": "S&P 500", "change_percent": 0.5}],
+            "sectors": [{"symbol": "XLE", "name": "Energy", "change_percent": -1.0},
+                        {"symbol": "XLK", "name": "Technology", "change_percent": 1.2}],
+            "economy": [{"id": "rates", "title": "Interest rates (Treasury bond ETFs)",
+                         "tiles": [{"symbol": "TLT", "name": "20+ year Treasuries", "change_percent": -0.3}]}],
+        }
+        prompt = format_for_prompt(curate_for_ai(snap))
+        self.assertIn("Indices: S&P 500 (SPY) +0.50%", prompt)
+        self.assertIn("Sectors, best to worst: Technology (XLK) +1.20%; Energy (XLE) -1.00%", prompt)
+        self.assertIn("Interest rates (Treasury bond ETFs): 20+ year Treasuries (TLT) -0.30%", prompt)
+        self.assertIn("52w range $100.00–$200.00 (at 80% of range, -10.0% vs high) | P/E 45.2 | beta 1.70 | Semiconductors", prompt)
+
 
 class ImageTests(unittest.TestCase):
     def test_logo_and_insecure_images_are_dropped(self):
@@ -83,13 +124,15 @@ class ReportStoreTests(unittest.TestCase):
             }), encoding="utf-8")
             report = tmp / "ai_report-20261118-213000.txt"
             report.write_text("AI Market Report\nGenerated: 20261118-213000\n"
-                              "Source: market_snapshot-20261118-213000.json\n" + "=" * 60 + "\n\n📊 Executive Summary\nText.",
+                              "Source: market_snapshot-20261118-213000.json\n"
+                              "Prompt tokens: 4120\nCompletion tokens: 1050\nPrompt chars: 15800\n" + "=" * 60 + "\n\n📊 Executive Summary\nText.",
                               encoding="utf-8")
 
             record = build_report_record(report, "after-market", snapshots_dir=snaps)
             self.assertEqual(record["id"], "2026-11-18-after-market")  # New York date
             self.assertEqual(record["stocks"][0]["symbol"], "NVDA")
             self.assertTrue(record["text"].startswith("📊 Executive Summary"))
+            self.assertEqual(record["usage"], {"prompt_tokens": 4120, "completion_tokens": 1050, "prompt_chars": 15800})
 
             data = tmp / "data"
             save_record(record, data)

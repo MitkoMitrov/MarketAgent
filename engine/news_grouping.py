@@ -142,12 +142,16 @@ def merge_exact_duplicates(items: list) -> list:
         existing = next((by_key[k] for k in keys if k in by_key), None)
         if existing is None:
             item["categories"] = [item["category"]]
+            item["sources"] = [item["source"]] if item.get("source") else []
             merged.append(item)
             existing = item
         else:
             existing["symbols"] = sorted(set(existing["symbols"]) | set(item["symbols"]))
             if item["category"] not in existing["categories"]:
                 existing["categories"].append(item["category"])
+            # Same headline from another outlet (e.g. a wire story on CNBC and Yahoo).
+            if item.get("source") and item["source"] not in existing["sources"]:
+                existing["sources"].append(item["source"])
             if len(item["summary"]) > len(existing["summary"]):
                 existing["summary"] = item["summary"]
             if not existing.get("image") and item.get("image"):
@@ -207,7 +211,7 @@ def group_news(items: list, threshold: float = DEFAULT_THRESHOLD) -> list:
             "similar": similar,
             "size": len(members),
             "symbols": sorted({s for m in members for s in m["symbols"]}),
-            "sources": sorted({m["source"] for m in members if m["source"]}),
+            "sources": sorted({src for m in members for src in m.get("sources", [])}),
             "categories": sorted({c for m in members for c in m["categories"]}),
             "latest_ts": max(timestamps),
             "first_ts": min(timestamps),

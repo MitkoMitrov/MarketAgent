@@ -35,6 +35,9 @@ def generate_ai_report(snapshot_data):
     
     print("📝 Formatting data for ChatGPT prompt...")
     formatted_data = format_for_prompt(curated)
+    print(f"   Prompt data: {len(formatted_data)} characters, "
+          f"{sum(len(v) for v in curated['news_by_stock'].values())} stock stories, "
+          f"{len(curated['market_news'])} market stories")
     
     print("🚀 Sending to ChatGPT (GPT-4o)...")
     
@@ -50,7 +53,12 @@ def generate_ai_report(snapshot_data):
         )
         
         report_text = response.choices[0].message.content
-        return report_text
+        usage = {"prompt_tokens": getattr(response.usage, "prompt_tokens", None),
+                 "completion_tokens": getattr(response.usage, "completion_tokens", None),
+                 "prompt_chars": len(formatted_data)}
+        print(f"   OpenAI usage: {usage['prompt_tokens']} prompt tokens, "
+              f"{usage['completion_tokens']} completion tokens")
+        return report_text, usage
     
     except Exception as e:
         print(f"❌ Error calling OpenAI API: {e}")
@@ -69,7 +77,7 @@ def main():
     print(f"   Loaded: {snapshot_name}")
     
     # Generate AI report
-    report_text = generate_ai_report(snapshot)
+    report_text, usage = generate_ai_report(snapshot)
     
     # Save report
     timestamp = snapshot_name.replace("market_snapshot-", "").replace(".json", "")
@@ -79,6 +87,10 @@ def main():
         f.write(f"AI Market Report\n")
         f.write(f"Generated: {timestamp}\n")
         f.write(f"Source: {snapshot_name}\n")
+        # Kept in the stored report (engine.report_store) to compare prompt size day by day.
+        f.write(f"Prompt tokens: {usage['prompt_tokens']}\n")
+        f.write(f"Completion tokens: {usage['completion_tokens']}\n")
+        f.write(f"Prompt chars: {usage['prompt_chars']}\n")
         f.write("=" * 60 + "\n\n")
         f.write(report_text)
     

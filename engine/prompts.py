@@ -39,5 +39,12 @@ Report Structure:
 - Where might there be value or momentum?
 - What setups look interesting?
 
+About the data:
+- Index, sector and macro figures are ETF proxies (e.g. SPY for the S&P 500, TLT for long-term
+  Treasuries); use them for market breadth, sector rotation and macro context.
+- Each news item shows its coverage, e.g. "(3 outlets: CNBC, MarketWatch, Yahoo; 5 articles)".
+  Stories covered by more outlets are more significant: lead with them.
+- "MARKET NEWS" holds macro and other-company stories, not tied to one watchlist stock.
+
 Use ONLY the data provided in the user message. Do not make up information or predict future prices.
 """

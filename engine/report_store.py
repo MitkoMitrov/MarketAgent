@@ -3,7 +3,7 @@ Save the latest AI report as JSON into a checkout of the `data` branch.
 
 Layout written under --data-dir:
     reports/index.json             {"reports": [{"id", "date", "session", "file"}, ...]}  newest first
-    reports/<date>-<session>.json  {"id", "date", "session", "generated_at", "snapshot_time", "stocks", "text"}
+    reports/<date>-<session>.json  {"id", "date", "session", "generated_at", "snapshot_time", "stocks", "text", "usage"}
 
 The news site (engine.build_news_site --data-dir ...) copies this folder into the page.
 
@@ -70,7 +70,18 @@ def build_report_record(report_path: Path, session: str, snapshots_dir: Path = S
         "snapshot_time": snap_time,
         "stocks": _stocks_from_snapshot(snapshot),
         "text": parsed["text"],
+        "usage": _usage(parsed["header"]),
     }
+
+
+def _usage(header: dict) -> dict:
+    """OpenAI token counts written by run_ai_report (absent in older reports)."""
+    out = {}
+    for key in ("prompt tokens", "completion tokens", "prompt chars"):
+        value = header.get(key, "")
+        if value.isdigit():
+            out[key.replace(" ", "_")] = int(value)
+    return out
 
 
 def save_record(record: dict, data_dir: Path) -> Path:

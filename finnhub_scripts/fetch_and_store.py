@@ -1,7 +1,9 @@
 """
 Comprehensive Finnhub data fetcher for market analysis.
 Collects: quotes, all company news of the last 24h, market news, company profile and
-basic financials, and saves a snapshot JSON. (Duplicates are removed later, in curation.)
+basic financials, news from the free RSS outlets (CNBC, MarketWatch, ...) and index /
+sector / macro ETF quotes, and saves a snapshot JSON. (Duplicates are removed later, in
+curation, which also caps how much of this reaches the AI prompt.)
 
 Run from the project root:  python -m finnhub_scripts.fetch_and_store
 """
@@ -12,7 +14,9 @@ from zoneinfo import ZoneInfo
 
 from engine.finnhub_client import SYMBOLS
 from engine.market_data import fetch_stocks
+from engine.market_overview import ECONOMY, INDICES, SECTORS, _tiles
 from engine.news_fetcher import fetch_company_news, fetch_market_news
+from engine.rss_fetcher import fetch_rss_news
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(PROJECT_ROOT, "data", "snapshots")
@@ -66,7 +70,29 @@ def build_snapshot():
             "timestamp": item["timestamp"],
         })
 
+    # Extra context for the AI report only (Telegram messages keep using the keys above).
+    print("📥 Fetching RSS news...")
+    snapshot["rss_news"] = fetch_rss_news(hours=24)
+    print("📥 Fetching index, sector and macro ETF quotes...")
+    snapshot["overview"] = fetch_market_overview(snapshot["stocks"])
+
     return snapshot
+
+
+def fetch_market_overview(stocks: dict) -> dict:
+    """Index, sector and macro ETF moves (same tiles as the news site's US market tab)."""
+    known = {s: {"price": i["price"], "change": i["change"], "change_percent": i["change_percent"]}
+             for s, i in stocks.items() if i.get("price")}
+    try:
+        return {
+            "indices": _tiles(INDICES, known),
+            "sectors": _tiles(SECTORS, known),
+            "economy": [{"id": gid, "title": title, "tiles": _tiles(pairs, known)}
+                        for gid, title, _hint, pairs in ECONOMY],
+        }
+    except Exception as e:  # the report still works without it
+        print(f"⚠️ Market overview unavailable: {e}")
+        return {}
 
 
 def main():
@@ -82,6 +108,7 @@ def main():
     print(f"   Stocks: {len(snapshot['stocks'])}")
     print(f"   News items: {len(snapshot['news'])}")
     print(f"   Market news items (24h): {len(snapshot['market_news'])}")
+    print(f"   RSS news items (24h): {len(snapshot.get('rss_news', []))}")
 
 
 if __name__ == "__main__":
