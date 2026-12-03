@@ -1,0 +1,195 @@
+"""
+Extra news sources for the news site: free public RSS/Atom feeds (no accounts or API keys).
+
+Finnhub's company news is mostly Yahoo Finance reposts, so these feeds add other outlets:
+
+  * market feeds (CNBC, MarketWatch, WSJ, Seeking Alpha, Investing.com): general market news,
+    kept only when it passes the same relevance filter as Finnhub's general news;
+  * per-symbol feeds (Seeking Alpha, Nasdaq): company news tagged with the watchlist ticker.
+
+Every feed is optional: one that times out, blocks automated readers or changes format is
+skipped with a warning, and the site is built from whatever else arrived.
+
+Items come back in the same shape as engine.news_fetcher:
+    {"headline", "source", "summary", "url", "image", "timestamp", "symbols", "category"}
+"""
+import html
+import re
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+
+import requests
+
+from engine.finnhub_client import SYMBOLS
+from engine.news_fetcher import clean_image_url, is_relevant_market_news
+
+# (source shown on the site, feed URL)
+MARKET_FEEDS = [
+    ("CNBC", "https://www.cnbc.com/id/20910258/device/rss/rss.html"),        # Markets
+    ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),       # Top news
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"),
+    ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"),
+    ("Seeking Alpha", "https://seekingalpha.com/market_currents.xml"),
+    ("Investing.com", "https://www.investing.com/rss/news_25.rss"),          # Stock market news
+]
+
+# (source, URL template with {symbol})
+SYMBOL_FEEDS = [
+    ("Seeking Alpha", "https://seekingalpha.com/api/sa/combined/{symbol}.xml"),
+    ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?symbol={symbol}"),
+]
+
+TIMEOUT_S = 10
+MAX_BYTES = 3_000_000          # ignore anything bigger than a normal feed
+MAX_SUMMARY = 600
+HEADERS = {
+    # Several publishers refuse requests without a browser-like User-Agent.
+    "User-Agent": "Mozilla/5.0 (compatible; MarketAgentNews/1.0; +https://github.com/)",
+    "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+}
+
+_TAG_RE = re.compile(r"<[^>]+>")
+_SPACES_RE = re.compile(r"\s+")
+
+
+def _local(tag: str) -> str:
+    """Tag name without its XML namespace ("{http://...}content" -> "content")."""
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def _child(el, *names):
+    for c in el:
+        if _local(c.tag) in names:
+            return c
+    return None
+
+
+def _text(el, *names) -> str:
+    c = _child(el, *names)
+    return (c.text or "").strip() if c is not None else ""
+
+
+def strip_html(text: str) -> str:
+    text = _TAG_RE.sub(" ", html.unescape(text or ""))
+    return _SPACES_RE.sub(" ", html.unescape(text)).strip()
+
+
+def _timestamp(value: str) -> int:
+    value = (value or "").strip()
+    if not value:
+        return 0
+    try:  # RSS: "Wed, 03 Dec 2026 13:05:00 GMT"
+        dt = parsedate_to_datetime(value)
+    except (TypeError, ValueError, IndexError):
+        try:  # Atom: "2026-12-03T13:05:00Z"
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return 0
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return int(dt.timestamp())
+
+
+def _link(item) -> str:
+    link = _text(item, "link")
+    if not link:  # Atom: <link href="..." rel="alternate"/>
+        for c in item:
+            if _local(c.tag) == "link" and c.get("rel", "alternate") == "alternate" and c.get("href"):
+                link = c.get("href")
+                break
+    if not link:
+        guid = _child(item, "guid")
+        if guid is not None and guid.get("isPermaLink", "true") != "false":
+            link = (guid.text or "").strip()
+    if link.lower().startswith("http://"):
+        link = "https://" + link[7:]  # the site only opens https links
+    return link if link.lower().startswith("https://") else ""
+
+
+def _image(item) -> str:
+    for c in item.iter():
+        name = _local(c.tag)
+        if name in ("content", "thumbnail") and c.get("url") and (c.get("medium", "image") == "image"):
+            return c.get("url")
+        if name == "enclosure" and c.get("url") and c.get("type", "").startswith("image/"):
+            return c.get("url")
+    return ""
+
+
+def parse_feed(xml_bytes: bytes, source: str) -> list:
+    """Parse RSS 2.0 or Atom into raw dicts: headline, summary, url, image, timestamp, source."""
+    root = ET.fromstring(xml_bytes)
+    entries = [e for e in root.iter() if _local(e.tag) in ("item", "entry")]
+    out = []
+    for e in entries:
+        headline = strip_html(_text(e, "title"))
+        url = _link(e)
+        if not headline or not url:
+            continue
+        summary = strip_html(_text(e, "description", "summary", "content"))
+        if len(summary) > MAX_SUMMARY:
+            summary = summary[:MAX_SUMMARY].rsplit(" ", 1)[0] + "…"
+        out.append({
+            "headline": headline,
+            "summary": summary,
+            "url": url,
+            "image": clean_image_url(_image(e)),
+            "timestamp": _timestamp(_text(e, "pubdate", "published", "updated", "date")),
+            "source": source,
+        })
+    return out
+
+
+def _get(url: str) -> bytes:
+    with requests.get(url, headers=HEADERS, timeout=TIMEOUT_S, stream=True) as r:
+        r.raise_for_status()
+        body = r.raw.read(MAX_BYTES + 1, decode_content=True)
+    if len(body) > MAX_BYTES:
+        raise ValueError("feed too large")
+    return body
+
+
+def _fetch(job):
+    source, url, symbol = job
+    try:
+        return job, parse_feed(_get(url), source), None
+    except Exception as e:  # one broken feed must not stop the site build
+        return job, [], f"{type(e).__name__}: {e}"[:160]
+
+
+def fetch_rss_news(hours: int = 24, symbols=SYMBOLS, workers: int = 8) -> list:
+    """Fetch all feeds in parallel; return normalized items from the last `hours`."""
+    cutoff = int((datetime.now(timezone.utc) - timedelta(hours=hours)).timestamp())
+    jobs = [(src, url, None) for src, url in MARKET_FEEDS]
+    jobs += [(src, tpl.format(symbol=sym), sym) for sym in symbols for src, tpl in SYMBOL_FEEDS]
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(_fetch, jobs))
+
+    items, seen = [], set()
+    for (source, url, symbol), raw_items, error in results:
+        label = f"{source}{' ' + symbol if symbol else ''}"
+        if error:
+            print(f"  ⚠️ RSS {label}: skipped ({error})")
+            continue
+        kept = 0
+        for raw in raw_items:
+            if raw["timestamp"] < cutoff:  # also drops undated items
+                continue
+            if symbol is None and not is_relevant_market_news(raw, symbols):
+                continue
+            key = (raw["url"], symbol)
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append({
+                **raw,
+                "symbols": [symbol] if symbol else [],
+                "category": "company" if symbol else "market",
+            })
+            kept += 1
+        print(f"  → RSS {label}: {kept} of {len(raw_items)} items kept")
+    return items

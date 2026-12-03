@@ -25,6 +25,7 @@ from engine.market_data import fetch_stocks
 from engine.market_overview import fetch_overview
 from engine.news_fetcher import fetch_company_news, fetch_market_news
 from engine.news_grouping import DEFAULT_THRESHOLD, group_news
+from engine.rss_fetcher import fetch_rss_news
 from engine.slow_cache import SlowCache
 from engine.thumbnails import enrich_group_images
 
@@ -44,6 +45,10 @@ def collect_live_news() -> list:
         items += fetch_company_news(symbol, hours=WINDOW_HOURS)
     print("  → market news...")
     items += fetch_market_news(hours=WINDOW_HOURS)
+    # Other outlets (CNBC, MarketWatch, WSJ, Seeking Alpha, Nasdaq, ...): Finnhub's company
+    # news is mostly Yahoo Finance.
+    print("  → RSS feeds...")
+    items += fetch_rss_news(hours=WINDOW_HOURS)
     return items
 
 

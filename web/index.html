@@ -738,7 +738,7 @@
   function companyNewsPanel(sym) {
     const groups = state.news ? state.news.groups.filter((g) => g.symbols.includes(sym)) : [];
     if (!groups.length) return panel("Latest news", null, emptyLine("No stories in the last 24 hours."));
-    const top = groups.slice().sort((a, b) => (b.size - a.size) || (b.latest_ts - a.latest_ts)).slice(0, 6);
+    const top = mixSources(groups.slice().sort((a, b) => (b.size - a.size) || (b.latest_ts - a.latest_ts))).slice(0, 6);
     return panel("Latest news", `Top stories of the last 24 hours (duplicates grouped)`,
       el("ul", { class: "plain" }, top.map((g) => el("li", {}, extLink(g.primary.url, g.primary.headline),
         el("span", { class: "meta" }, [g.primary.source, ago(g.latest_ts), g.size > 1 ? `${g.size} articles` : null].filter(Boolean).join(" · "))))),
@@ -931,7 +931,20 @@
     const arr = groups.slice();
     if (state.sort === "latest") arr.sort((a, b) => b.latest_ts - a.latest_ts);
     else arr.sort((a, b) => (b.size - a.size) || (b.symbols.length - a.symbols.length) || (b.latest_ts - a.latest_ts));
-    return arr;
+    return state.sort === "latest" ? arr : mixSources(arr);
+  }
+  // Keep the ranking, but don't show two stories from the same outlet in a row while
+  // another outlet still has stories left (otherwise Yahoo Finance fills the top).
+  function mixSources(ranked) {
+    const src = (g) => (g.primary.source || "").toLowerCase();
+    const pool = ranked.slice(), out = [];
+    while (pool.length) {
+      const prev = out.length ? src(out[out.length - 1]) : null;
+      let i = pool.findIndex((g) => src(g) !== prev);
+      if (i < 0) i = 0;
+      out.push(pool.splice(i, 1)[0]);
+    }
+    return out;
   }
   function renderChips() {
     const d = state.news;
