@@ -5,8 +5,13 @@ Finnhub's company news is mostly Yahoo Finance reposts, so these feeds add other
 
   * market feeds (CNBC, MarketWatch, WSJ, Investing.com): general market news, kept only
     when it passes the same relevance filter as Finnhub's general news;
+  * topic feeds (CNBC Technology): kept only when the story is about a watchlist company;
   * per-symbol feeds (none at the moment, see SYMBOL_FEEDS): company news tagged with the
     watchlist ticker.
+
+Stories from market and topic feeds are tagged with the watchlist tickers they are about
+(COMPANY_NAMES: "Nvidia" -> NVDA), so they also show under that stock's filter and reach
+the per-stock part of the AI report.
 
 Every feed is optional: one that times out, blocks automated readers or changes format is
 skipped with a warning, and the site is built from whatever else arrived.
@@ -35,6 +40,27 @@ MARKET_FEEDS = [
     ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"),
     ("Investing.com", "https://www.investing.com/rss/news_25.rss"),          # Stock market news
 ]
+
+# Kept only when a story names a watchlist company (otherwise general tech news would
+# fill the Market tab).
+TOPIC_FEEDS = [
+    ("CNBC", "https://www.cnbc.com/id/19854910/device/rss/rss.html"),        # Technology
+]
+
+# Names that identify each watchlist stock in a headline or summary. Whole words only;
+# names are matched case-insensitively, tickers only in upper case ("AMD", not "amd").
+# Keep names distinctive: "Strategy" or "Musk" alone would tag unrelated stories.
+COMPANY_NAMES = {
+    "QQQ": ["Nasdaq 100", "Nasdaq-100", "Invesco QQQ"],
+    "TSLA": ["Tesla"],
+    "AMD": ["Advanced Micro Devices", "Lisa Su"],
+    "GOOG": ["Alphabet", "Google", "Waymo", "Sundar Pichai"],
+    "NVDA": ["Nvidia", "Jensen Huang"],
+    "MSTR": ["MicroStrategy", "Michael Saylor", "Strategy Inc"],
+    "SMCI": ["Super Micro", "Supermicro"],
+    "ANT": ["Anthropic", "Dario Amodei"],
+}
+_TICKER_ONLY = {"QQQ", "ANT"}  # also common words / too short to match bare: need $ or ( )
 
 # Left out on purpose:
 #   * Seeking Alpha (market_currents.xml, api/sa/combined/<symbol>.xml): items carry only a
@@ -147,6 +173,24 @@ def parse_feed(xml_bytes: bytes, source: str) -> list:
     return out
 
 
+def _symbol_patterns(symbols):
+    out = {}
+    for sym in symbols:
+        names = COMPANY_NAMES.get(sym, [])
+        parts = [rf"(?i:\b{re.escape(n)}\b)" for n in names]
+        if sym in _TICKER_ONLY:  # "$ANT", "(ANT)", "NASDAQ:ANT"
+            parts.append(rf"(?:\${sym}\b|\({sym}\)|:{sym}\b)")
+        else:
+            parts.append(rf"\b{sym}\b")
+        out[sym] = re.compile("|".join(parts))
+    return out
+
+
+def tag_symbols(text: str, symbols=SYMBOLS) -> list:
+    """Watchlist tickers a story is about, from company names and tickers in its text."""
+    return sorted(sym for sym, pat in _symbol_patterns(symbols).items() if pat.search(text or ""))
+
+
 def _get(url: str) -> bytes:
     with requests.get(url, headers=HEADERS, timeout=TIMEOUT_S, stream=True) as r:
         r.raise_for_status()
@@ -168,32 +212,37 @@ def fetch_rss_news(hours: int = 24, symbols=SYMBOLS, workers: int = 8) -> list:
     """Fetch all feeds in parallel; return normalized items from the last `hours`."""
     cutoff = int((datetime.now(timezone.utc) - timedelta(hours=hours)).timestamp())
     jobs = [(src, url, None) for src, url in MARKET_FEEDS]
+    jobs += [(src, url, "topic") for src, url in TOPIC_FEEDS]
     jobs += [(src, tpl.format(symbol=sym), sym) for sym in symbols for src, tpl in SYMBOL_FEEDS]
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(_fetch, jobs))
 
     items, seen = [], set()
-    for (source, url, symbol), raw_items, error in results:
-        label = f"{source}{' ' + symbol if symbol else ''}"
+    for (source, url, kind), raw_items, error in results:
+        per_symbol = kind not in (None, "topic")
+        label = f"{source}{' ' + kind if per_symbol else ''}"
         if error:
             print(f"  ⚠️ RSS {label}: skipped ({error})")
             continue
-        kept = 0
+        kept = tagged = 0
         for raw in raw_items:
             if raw["timestamp"] < cutoff:  # also drops undated items
                 continue
-            if symbol is None and not is_relevant_market_news(raw, symbols):
+            if per_symbol:
+                tags, category = [kind], "company"
+            else:
+                tags, category = tag_symbols(f"{raw['headline']} {raw['summary']}", symbols), "market"
+                if kind == "topic" and not tags:
+                    continue
+                if not tags and not is_relevant_market_news(raw, symbols):
+                    continue
+            if raw["url"] in seen:
                 continue
-            key = (raw["url"], symbol)
-            if key in seen:
-                continue
-            seen.add(key)
-            items.append({
-                **raw,
-                "symbols": [symbol] if symbol else [],
-                "category": "company" if symbol else "market",
-            })
+            seen.add(raw["url"])
+            items.append({**raw, "symbols": tags, "category": category})
             kept += 1
-        print(f"  → RSS {label}: {kept} of {len(raw_items)} items kept")
+            tagged += bool(tags) and not per_symbol
+        note = f", {tagged} tagged to watchlist stocks" if tagged else ""
+        print(f"  → RSS {label}: {kept} of {len(raw_items)} items kept{note}")
     return items

@@ -4,7 +4,7 @@ from email.utils import formatdate
 from unittest import mock
 
 from engine import rss_fetcher
-from engine.rss_fetcher import fetch_rss_news, parse_feed
+from engine.rss_fetcher import fetch_rss_news, parse_feed, tag_symbols
 
 NOW = int(time.time())
 
@@ -45,6 +45,19 @@ class ParseFeedTests(unittest.TestCase):
         self.assertEqual(parse_feed(xml, "X"), [])
 
 
+class TagSymbolsTests(unittest.TestCase):
+    def test_company_names_and_tickers(self):
+        self.assertEqual(tag_symbols("Nvidia and AMD rally as Jensen Huang touts demand"), ["AMD", "NVDA"])
+        self.assertEqual(tag_symbols("Alphabet's Waymo expands; Tesla robotaxi trails"), ["GOOG", "TSLA"])
+        self.assertEqual(tag_symbols("Anthropic shares (ANT) jump after Claude launch"), ["ANT"])
+        self.assertEqual(tag_symbols("Super Micro and Supermicro servers"), ["SMCI"])
+
+    def test_no_false_positives_on_common_words(self):
+        self.assertEqual(tag_symbols("An ant colony; a new strategy; Musk's xAI raises funds"), [])
+        self.assertEqual(tag_symbols("The Nasdaq composite fell; amd lowercase is not a ticker"), [])
+        self.assertEqual(tag_symbols("Googled it; Teslas abroad"), [])
+
+
 class FetchRssNewsTests(unittest.TestCase):
     def test_filters_window_relevance_and_survives_broken_feeds(self):
         market = rss(("Stocks rally as Fed signals rate cut", "https://m.com/1", "", NOW - 60, ""),
@@ -68,6 +81,19 @@ class FetchRssNewsTests(unittest.TestCase):
         self.assertEqual((by_url["https://m.com/1"]["category"], by_url["https://m.com/1"]["symbols"]), ("market", []))
         self.assertEqual((by_url["https://s.com/t"]["category"], by_url["https://s.com/t"]["symbols"]), ("company", ["TSLA"]))
         self.assertEqual(by_url["https://s.com/t"]["source"], "Nasdaq")
+
+    def test_market_stories_get_tagged_and_topic_feeds_keep_only_watchlist_stories(self):
+        market = rss(("Nvidia unveils new data center chip", "https://m.com/nv", "", NOW - 60, ""))
+        tech = rss(("Tesla recalls robotaxis", "https://t.com/1", "", NOW - 60, ""),
+                   ("Meta launches a new VR headset", "https://t.com/2", "", NOW - 60, ""))
+        with mock.patch.object(rss_fetcher, "MARKET_FEEDS", [("CNBC", "https://m.com/feed")]), \
+             mock.patch.object(rss_fetcher, "TOPIC_FEEDS", [("CNBC", "https://t.com/feed")]), \
+             mock.patch.object(rss_fetcher, "SYMBOL_FEEDS", []), \
+             mock.patch.object(rss_fetcher, "_get", side_effect=lambda u: tech if "t.com" in u else market), \
+             mock.patch("builtins.print"):
+            items = fetch_rss_news(hours=24, symbols=["NVDA", "TSLA"])
+        by_url = {i["url"]: (i["symbols"], i["category"]) for i in items}
+        self.assertEqual(by_url, {"https://m.com/nv": (["NVDA"], "market"), "https://t.com/1": (["TSLA"], "market")})
 
 
 if __name__ == "__main__":
