@@ -45,7 +45,7 @@ def collect_live_news() -> list:
         items += fetch_company_news(symbol, hours=WINDOW_HOURS)
     print("  → market news...")
     items += fetch_market_news(hours=WINDOW_HOURS)
-    # Other outlets (CNBC, MarketWatch, WSJ, Seeking Alpha, Investing.com): Finnhub's company
+    # Other outlets (CNBC, MarketWatch, WSJ, Investing.com): Finnhub's company
     # news is mostly Yahoo Finance.
     print("  → RSS feeds...")
     items += fetch_rss_news(hours=WINDOW_HOURS)

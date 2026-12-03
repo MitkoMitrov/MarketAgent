@@ -3,9 +3,10 @@ Extra news sources for the news site: free public RSS/Atom feeds (no accounts or
 
 Finnhub's company news is mostly Yahoo Finance reposts, so these feeds add other outlets:
 
-  * market feeds (CNBC, MarketWatch, WSJ, Seeking Alpha, Investing.com): general market news,
-    kept only when it passes the same relevance filter as Finnhub's general news;
-  * per-symbol feeds (Seeking Alpha): company news tagged with the watchlist ticker.
+  * market feeds (CNBC, MarketWatch, WSJ, Investing.com): general market news, kept only
+    when it passes the same relevance filter as Finnhub's general news;
+  * per-symbol feeds (none at the moment, see SYMBOL_FEEDS): company news tagged with the
+    watchlist ticker.
 
 Every feed is optional: one that times out, blocks automated readers or changes format is
 skipped with a warning, and the site is built from whatever else arrived.
@@ -32,13 +33,15 @@ MARKET_FEEDS = [
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"),
     ("WSJ", "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"),
-    ("Seeking Alpha", "https://seekingalpha.com/market_currents.xml"),
     ("Investing.com", "https://www.investing.com/rss/news_25.rss"),          # Stock market news
 ]
 
+# Left out on purpose:
+#   * Seeking Alpha (market_currents.xml, api/sa/combined/<symbol>.xml): items carry only a
+#     headline and link (no description, no image), and the feed terms allow personal,
+#     non-commercial use only.
 # (source, URL template with {symbol})
 SYMBOL_FEEDS = [
-    ("Seeking Alpha", "https://seekingalpha.com/api/sa/combined/{symbol}.xml"),
     # Nasdaq's per-symbol feed (nasdaq.com/feed/rssoutbound) is left out: it never answers
     # requests from GitHub's runners, so every build only waited for its timeouts.
 ]

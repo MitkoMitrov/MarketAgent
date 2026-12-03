@@ -65,7 +65,7 @@ def collect_news(snapshot) -> list:
 def rank_groups(groups: list) -> list:
     """Most important first: covered by more outlets, then by more articles, then newest.
 
-    A story reported by CNBC, MarketWatch and Seeking Alpha outranks one Yahoo repost."""
+    A story reported by CNBC, MarketWatch and WSJ outranks one Yahoo repost."""
     return sorted(groups, key=lambda g: (len(g["sources"]), g["size"], g["latest_ts"]), reverse=True)
 
 
