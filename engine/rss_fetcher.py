@@ -5,7 +5,7 @@ Finnhub's company news is mostly Yahoo Finance reposts, so these feeds add other
 
   * market feeds (CNBC, MarketWatch, WSJ, Seeking Alpha, Investing.com): general market news,
     kept only when it passes the same relevance filter as Finnhub's general news;
-  * per-symbol feeds (Seeking Alpha, Nasdaq): company news tagged with the watchlist ticker.
+  * per-symbol feeds (Seeking Alpha): company news tagged with the watchlist ticker.
 
 Every feed is optional: one that times out, blocks automated readers or changes format is
 skipped with a warning, and the site is built from whatever else arrived.
@@ -39,7 +39,8 @@ MARKET_FEEDS = [
 # (source, URL template with {symbol})
 SYMBOL_FEEDS = [
     ("Seeking Alpha", "https://seekingalpha.com/api/sa/combined/{symbol}.xml"),
-    ("Nasdaq", "https://www.nasdaq.com/feed/rssoutbound?symbol={symbol}"),
+    # Nasdaq's per-symbol feed (nasdaq.com/feed/rssoutbound) is left out: it never answers
+    # requests from GitHub's runners, so every build only waited for its timeouts.
 ]
 
 TIMEOUT_S = 10
