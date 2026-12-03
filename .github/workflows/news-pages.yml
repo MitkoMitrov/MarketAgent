@@ -7,9 +7,8 @@ name: News Site (GitHub Pages)
 on:
   workflow_dispatch:
   schedule:
-    # Every 30 minutes, off the busy :00/:30 marks where GitHub delays or drops scheduled
-    # runs most often (free scheduled runs are best-effort; an external timer can also
-    # start this workflow through workflow_dispatch).
+    # Backup only: GitHub starts just a few of these a day. The 30-minute refresh comes
+    # from news-timer.yml, which starts this workflow through workflow_dispatch.
     - cron: "7,37 * * * *"
 
 permissions:
@@ -28,7 +27,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -66,5 +65,16 @@ jobs:
         with:
           path: site
 
+      # Pages sometimes can't find the just-uploaded artifact for a few seconds
+      # ("No artifacts named github-pages"); retry once instead of failing the run.
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait before retrying the deploy
+        if: ${{ steps.deployment.outcome == 'failure' }}
+        run: sleep 30
+
+      - id: deployment_retry
+        if: ${{ steps.deployment.outcome == 'failure' }}
         uses: actions/deploy-pages@v5

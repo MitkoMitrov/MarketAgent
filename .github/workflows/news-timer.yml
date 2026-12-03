@@ -1,0 +1,47 @@
+name: News Site Timer
+
+# GitHub's cron is best-effort and starts only a few of news-pages.yml's 48 scheduled runs
+# a day. This workflow keeps one long-running job that starts news-pages.yml every
+# 30 minutes through workflow_dispatch, which is not dropped. Near the 6-hour job limit it
+# starts its own next run, so the timer keeps going without anyone touching it.
+# The cron below only restarts the timer if that chain ever breaks (e.g. a cancelled run).
+# Runner minutes are free here because the repository is public.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */2 * * *"
+
+permissions:
+  actions: write   # start news-pages.yml and the next timer run
+
+# At most one timer runs; a second start waits (and replaces any other waiting one)
+# instead of doubling the refresh rate.
+concurrency:
+  group: news-timer
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      INTERVAL_S: 1800
+      TICKS: 11   # 11 x 30 min = 5.5 h, inside the 6 h job limit
+    steps:
+      - name: Start the news site build every 30 minutes
+        run: |
+          for i in $(seq 1 "$TICKS"); do
+            gh workflow run news-pages.yml --ref "${{ github.ref_name }}" \
+              && echo "tick $i: started news-pages.yml at $(date -u +%H:%M)" \
+              || echo "::warning::tick $i: could not start news-pages.yml"
+            if [ "$i" -lt "$TICKS" ]; then sleep "$INTERVAL_S"; fi
+          done
+
+      - name: Start the next timer run
+        if: ${{ !cancelled() }}
+        run: |
+          sleep "$INTERVAL_S"
+          gh workflow run news-timer.yml --ref "${{ github.ref_name }}"
