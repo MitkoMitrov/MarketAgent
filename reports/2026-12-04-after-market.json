@@ -2,70 +2,70 @@
  "id": "2026-12-04-after-market",
  "date": "2026-12-04",
  "session": "after-market",
- "generated_at": "2026-12-04T10:47:03+00:00",
- "snapshot_time": "2026-12-04T10:45:52.365393+00:00",
+ "generated_at": "2026-12-05T03:00:57+00:00",
+ "snapshot_time": "2026-12-05T02:59:49.150106+00:00",
  "stocks": [
   {
    "symbol": "QQQ",
    "name": "QQQ",
-   "price": 672.16,
-   "change": 5.9,
-   "change_percent": 0.8855
+   "price": 654.41,
+   "change": -17.75,
+   "change_percent": -2.6407
   },
   {
    "symbol": "TSLA",
    "name": "Tesla Inc",
-   "price": 424.76,
-   "change": 0.17,
-   "change_percent": 0.04
+   "price": 410.65,
+   "change": -14.11,
+   "change_percent": -3.3219
   },
   {
    "symbol": "AMD",
    "name": "Advanced Micro Devices, Inc.",
-   "price": 490.43,
-   "change": 32.68,
-   "change_percent": 7.1393
+   "price": 451.14,
+   "change": -39.29,
+   "change_percent": -8.0113
   },
   {
    "symbol": "GOOG",
    "name": "Alphabet Inc.",
-   "price": 287.74,
-   "change": -0.75,
-   "change_percent": -0.26
+   "price": 281.75,
+   "change": -5.99,
+   "change_percent": -2.0817
   },
   {
    "symbol": "NVDA",
    "name": "NVIDIA Corporation",
-   "price": 150.57,
-   "change": -1.15,
-   "change_percent": -0.758
+   "price": 138.81,
+   "change": -11.76,
+   "change_percent": -7.8103
   },
   {
    "symbol": "MSTR",
    "name": "Strategy Inc",
-   "price": 70.96,
-   "change": -13.01,
-   "change_percent": -15.4936
+   "price": 64.4,
+   "change": -6.56,
+   "change_percent": -9.2446
   },
   {
    "symbol": "SMCI",
    "name": "Super Micro Computer Inc",
-   "price": 25.93,
-   "change": 0.35,
-   "change_percent": 1.3683
+   "price": 24.53,
+   "change": -1.4,
+   "change_percent": -5.3992
   },
   {
    "symbol": "ANT",
    "name": "Anthropic, PBC",
-   "price": 121.04,
-   "change": 9.26,
-   "change_percent": 8.2841
+   "price": 126,
+   "change": 4.96,
+   "change_percent": 4.0978
   }
  ],
- "text": "📊 Executive Summary\n\nIn today's pre-market session, the Nasdaq 100 experienced a notable uptick of 0.89%, driven largely by gains in Technology stocks. Notable movements were seen with Advanced Micro Devices (AMD) surging 7.14% and Anthropic jumping 8.28% following positive developments. Meanwhile, NVIDIA saw a slight decline of 0.76% amid ongoing concerns about AI demand and regulatory scrutiny. The broader S&P 500 edged up slightly, while the Dow Jones and Russell 2000 experienced minor declines. Commodities presented mixed results with gold and silver seeing gains, whereas crude oil faced a significant drop of 3.63%.\n\n📰 Key News & Catalysts\n\n**Technology & AI Sector:**\n- **AI Market Dynamics:** Reports of OpenAI's struggling revenue have weighed on AI-focused stocks, sparking fears about AI demand sustainability. This has particularly impacted NVIDIA and other AI-related stocks, although AMD and Anthropic bucked the trend with significant gains due to positive company-specific news (Yahoo; 5 articles).\n- **Anthropic's Nasdaq Inclusion:** Anthropic's fast-tracked inclusion into the Nasdaq-100 bolstered investor sentiment, contributing to its stock surge (MarketWatch, CNBC).\n  \n**Macro & Economic Indicators:**\n- **Treasury Yields & Jobs Data:** Treasury yields edged lower as investors anticipate the upcoming U.S. jobs report, which could influence the Federal Reserve's interest rate decisions (CNBC).\n- **Crude Oil Decline:** A significant decline in crude oil prices was driven by rising U.S. supply countering Middle East disruptions (Reuters).\n\n**Company-Specific Developments:**\n- **Tesla & SpaceX Speculation:** Ongoing merger talks involving Tesla and SpaceX have generated mixed reactions, affecting Tesla's stock movement (Yahoo).\n- **NVIDIA's Regulatory Challenges:** CEO Jensen Huang's testimony before Congress highlighted ongoing challenges related to AI chip sales and international regulations, contributing to a decline in NVIDIA's stock (Yahoo).\n\n💡 Market Insights\n\nThe technology sector is currently the standout performer, with a notable focus on AI and semiconductor stocks. Despite broader market concerns about AI demand, companies such as AMD and Anthropic have shown resilience, likely supported by individual corporate developments and market positioning. The broader market remains cautious, with volatility indicated by a slight increase in VIX futures.\n\n**Sector Trends:**\n- **Technology Dominance:** The Technology sector led gains, underscoring its continued strength and investor interest in AI and semiconductor advancements.\n- **Commodities Mixed Performance:** While precious metals saw gains, energy commodities like crude oil faced notable downward pressure.\n\n⚠️ Risks to Watch\n\n- **Regulatory Scrutiny on AI:** Ongoing legislative and regulatory scrutiny, particularly affecting companies like NVIDIA, could pose risks to AI-related stocks.\n- **Economic Data Sensitivity:** Upcoming jobs data and its implications for Federal Reserve policy could introduce volatility across markets.\n- **Energy Market Fluctuations:** Continued volatility in crude oil prices due to geopolitical and supply dynamics may impact energy sector stocks.\n\n✅ Opportunities\n\n- **AI & Semiconductor Stocks:** Despite broader concerns, certain AI and semiconductor stocks such as AMD present momentum opportunities, supported by individual successes and market positioning.\n- **Gold and Silver Investments:** With precious metals showing resilience, investors might explore opportunities in these commodities, particularly amid global economic uncertainties.\n\nThis comprehensive overview highlights the current market landscape, emphasizing both opportunities and risks, particularly within the technology and commodities sectors. Investors are advised to remain vigilant of regulatory developments and upcoming economic data releases that could impact market trends.",
+ "text": "📊 Executive Summary\n\nThe market closed with significant declines in major indices, led by a 2.64% drop in the Nasdaq 100, primarily driven by a sell-off in technology stocks. The S&P 500 fell by 1.50%, while the Dow Jones decreased by 0.81%. The volatility index, VIX, spiked by 7.16%, indicating heightened market anxiety. The technology sector was the hardest hit, with notable declines in companies like NVIDIA and AMD, largely due to concerns over AI revenue growth and management issues at NVIDIA. Conversely, the Health Care sector shone with a 1.57% gain, suggesting a rotation into defensive sectors amid the tech turmoil.\n\n📰 Key News & Catalysts\n\n**AI Sector Under Pressure**\n- NVIDIA and AMD saw sharp declines of 7.81% and 8.01%, respectively, following reports that OpenAI’s revenue targets are lagging, causing broader concerns about AI growth sustainability (Yahoo).\n- NVIDIA's management issues, including delayed SEC filings and CEO Jensen Huang's congressional testimony, added to investor concerns, exacerbating the sell-off (Investing.com).\n\n**Elon Musk and Tesla Developments**\n- Tesla dropped 3.32% amidst broader market declines and mixed reactions to Elon Musk's AI and robotaxi updates, suggesting investor skepticism about near-term profitability from these ventures (Yahoo).\n\n**Macro & Sector-Specific News**\n- Health Care, Real Estate, and Consumer Staples sectors showed resilience, likely benefiting from investors seeking safe havens amid tech volatility.\n- Gold rose by 1.19%, reflecting a flight to safety as geopolitical tensions increased, notably with a militant attack on a gold mine in Pakistan (Investing.com).\n\n💡 Market Insights\n\nThe market is currently grappling with uncertainty in the tech sector, particularly around AI and semiconductor stocks. The volatility spike signals potential continued turbulence, particularly in high-beta tech names. Defensive sectors, such as Health Care and Consumer Staples, are seeing inflows, indicating a cautious shift by investors. Commodities like gold are gaining as investors hedge against geopolitical risks and market volatility.\n\n⚠️ Risks to Watch\n\n- **AI Revenue Concerns**: Continued revenue shortfalls from AI leaders like OpenAI could further pressure tech stocks and investor sentiment in the sector.\n- **NVIDIA's Legislative and Management Challenges**: Ongoing scrutiny and management issues at NVIDIA could lead to further volatility in semiconductor stocks.\n- **Geopolitical Tensions**: The attack on the Barrick gold mine and potential implications for global commodity supply chains could increase market risk.\n\n✅ Opportunities\n\n- **Defensive Sector Strength**: Health Care and Consumer Staples sectors may offer stability and potential upside as investors rotate out of riskier assets.\n- **Precious Metals**: Gold's upward momentum amid geopolitical tensions suggests potential for further gains, making it an attractive hedge.\n- **Anthropic's AI Edge**: Anthropic's market gains amidst OpenAI's struggles highlight its potential as a stronger player in the AI space, presenting a growth opportunity.\n\nOverall, while tech stocks face headwinds, there are clear opportunities in defensive sectors and commodities. Investors should remain vigilant of ongoing risks, particularly in technology and geopolitical domains, while exploring value in less volatile sectors.",
  "usage": {
-  "prompt_tokens": 3871,
-  "completion_tokens": 725,
-  "prompt_chars": 13269
+  "prompt_tokens": 3880,
+  "completion_tokens": 659,
+  "prompt_chars": 12900
  }
 }
