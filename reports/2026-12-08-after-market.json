@@ -1,0 +1,71 @@
+{
+ "id": "2026-12-08-after-market",
+ "date": "2026-12-08",
+ "session": "after-market",
+ "generated_at": "2026-12-08T07:15:21+00:00",
+ "snapshot_time": "2026-12-08T07:14:08.409817+00:00",
+ "stocks": [
+  {
+   "symbol": "QQQ",
+   "name": "QQQ",
+   "price": 644.16,
+   "change": -10.25,
+   "change_percent": -1.5663
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla Inc",
+   "price": 368.12,
+   "change": -42.53,
+   "change_percent": -10.3568
+  },
+  {
+   "symbol": "AMD",
+   "name": "Advanced Micro Devices, Inc.",
+   "price": 428.69,
+   "change": -22.45,
+   "change_percent": -4.9763
+  },
+  {
+   "symbol": "GOOG",
+   "name": "Alphabet Inc.",
+   "price": 283.98,
+   "change": 2.23,
+   "change_percent": 0.7915
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "price": 130.87,
+   "change": -7.94,
+   "change_percent": -5.72
+  },
+  {
+   "symbol": "MSTR",
+   "name": "Strategy Inc",
+   "price": 65.07,
+   "change": 0.67,
+   "change_percent": 1.0404
+  },
+  {
+   "symbol": "SMCI",
+   "name": "Super Micro Computer Inc",
+   "price": 23.08,
+   "change": -1.45,
+   "change_percent": -5.9111
+  },
+  {
+   "symbol": "ANT",
+   "name": "Anthropic, PBC",
+   "price": 115.68,
+   "change": -10.32,
+   "change_percent": -8.1905
+  }
+ ],
+ "text": "📊 Executive Summary\n\nThursday's market session ended with notable declines across major U.S. indices, primarily driven by sharp drops in the technology sector. The S&P 500 fell by 0.95%, while the Nasdaq 100 saw a more significant decline of 1.57%. The technology-heavy Nasdaq was particularly impacted by substantial losses in heavyweight stocks like Tesla and NVIDIA. Volatility increased, with the VIX futures rising by 5.31%, signaling heightened market uncertainty. In contrast, the Communication sector managed a positive performance, rising by 1.74%, as some investors shifted focus amidst the tech selloff.\n\n📰 Key News & Catalysts\n\n**Technology and Earnings Pressure**\n- **Tesla** shares plummeted 10.36% following the end of merger talks with SpaceX, which failed over valuation disagreements. This decline was compounded by broader market weakness in tech stocks, as Tesla and others like NVIDIA and AMD faced selling pressure amid concerns over future growth prospects and competitive dynamics within the semiconductor space.\n- **NVIDIA** dropped 5.72% after a series of negative reports, including governance issues related to CEO Jensen Huang's return and export control challenges in China, hampering investor sentiment.\n- **AMD** saw a decrease of 4.98% despite analysts downplaying its exposure to China-related risks compared to NVIDIA. Nonetheless, the mood in semiconductors was broadly negative.\n\n**Economic and Macro Developments**\n- The U.S. dollar weakened slightly, down 0.27%, reflecting mixed economic signals and a softer stance on interest rates as seen in modest gains in Treasury ETFs.\n- Commodities faced a downturn with crude oil and silver seeing significant declines, down 2.24% and 1.99%, respectively, as global demand concerns and stronger supply projections weighed on prices.\n\n**Crypto and Innovation**\n- **Bitcoin** remained relatively flat despite volatility, as quantum computing fears pressured crypto markets. The broader narrative in crypto remains cautious, with significant institutional interest in developing quantum-resistant technologies.\n\n💡 Market Insights\n\nToday's session underscored the market's sensitivity to news about corporate governance and sector-specific challenges, particularly within technology and semiconductors. The sharp declines in Tesla and NVIDIA highlight investor concerns around leadership stability and geopolitical risks, especially in relation to China. The Communication sector's outperformance suggests a potential rotation into sectors perceived as safer or more stable amidst current uncertainties.\n\n⚠️ Risks to Watch\n\n- **Geopolitical Tensions**: Continued geopolitical strains, particularly involving China, could exacerbate supply chain issues and regulatory challenges for tech companies.\n- **Market Volatility**: With the VIX rising, investors should be prepared for increased volatility, especially if macroeconomic data or earnings reports disappoint.\n- **Crypto Volatility**: Ongoing concerns about the security and regulatory environment for cryptocurrencies could lead to further price instability.\n\n✅ Opportunities\n\n- **Communication and Defensive Plays**: With the Communication sector outperforming, this area might offer relative safety and growth, particularly as investors look for less volatile assets.\n- **Valuation Opportunities in Tech**: While tech stocks have sold off, there may be long-term value opportunities for investors willing to weather short-term volatility, especially in companies with strong fundamentals.\n- **Treasuries and Fixed Income**: Modest gains in long-term Treasuries suggest potential opportunities for yield-seeking investors looking to balance equity exposure.\n\nIn conclusion, today's market performance reflects a complex interplay of sector-specific challenges, macroeconomic factors, and geopolitical tensions. Investors should remain vigilant to shifts in sentiment and sector rotations, while considering opportunities in undervalued areas or defensive sectors.",
+ "usage": {
+  "prompt_tokens": 4039,
+  "completion_tokens": 733,
+  "prompt_chars": 13586
+ }
+}
