@@ -1,0 +1,71 @@
+{
+ "id": "2026-12-10-after-market",
+ "date": "2026-12-10",
+ "session": "after-market",
+ "generated_at": "2026-12-10T09:55:09+00:00",
+ "snapshot_time": "2026-12-10T09:53:58.973861+00:00",
+ "stocks": [
+  {
+   "symbol": "QQQ",
+   "name": "QQQ",
+   "price": 653.69,
+   "change": 3.96,
+   "change_percent": 0.6095
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla Inc",
+   "price": 349.02,
+   "change": -15.68,
+   "change_percent": -4.2994
+  },
+  {
+   "symbol": "AMD",
+   "name": "Advanced Micro Devices, Inc.",
+   "price": 437.85,
+   "change": 18.89,
+   "change_percent": 4.5088
+  },
+  {
+   "symbol": "GOOG",
+   "name": "Alphabet Inc.",
+   "price": 278.59,
+   "change": -1.47,
+   "change_percent": -0.5249
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "price": 132.82,
+   "change": 2.96,
+   "change_percent": 2.2794
+  },
+  {
+   "symbol": "MSTR",
+   "name": "Strategy Inc",
+   "price": 70.1,
+   "change": 5.7,
+   "change_percent": 8.8509
+  },
+  {
+   "symbol": "SMCI",
+   "name": "Super Micro Computer Inc",
+   "price": 23.87,
+   "change": 1.53,
+   "change_percent": 6.8487
+  },
+  {
+   "symbol": "ANT",
+   "name": "Anthropic, PBC",
+   "price": 118.47,
+   "change": 1.67,
+   "change_percent": 1.4298
+  }
+ ],
+ "text": "📊 Executive Summary\n\nIn today's pre-market session, the Nasdaq 100 leads with a notable rise of 0.61%, bolstered by strong performances in technology and semiconductor sectors. This is in contrast to the broader market's modest gains, with the S&P 500 up 0.05% and the Dow Jones inching higher by 0.02%. Interest in technology is evident, particularly following a hawkish Federal Reserve decision to raise interest rates, which surprisingly has not deterred market optimism, especially in tech and AI-linked stocks. Meanwhile, Bitcoin and other cryptocurrencies are experiencing a downturn, with Bitcoin down 5.30% amid broader market volatility.\n\n📰 Key News & Catalysts\n\n**Earnings & Corporate News**\n- **Broadcom's Upbeat Forecast**: Broadcom has lifted its AI chip outlook to $125 billion, driving optimism in the semiconductor space (MarketWatch).\n- **Tesla & SpaceX**: Tesla shares dropped by 4.30% following the scrapping of its merger with SpaceX, leading to market uncertainty about future valuations (Yahoo).\n- **AMD's Surge**: AMD rose 4.51% as investors shifted focus from Nvidia to AMD, possibly due to Cathie Wood's ARK Invest increasing its stake in AMD (Yahoo).\n\n**Macroeconomic Factors**\n- **Federal Reserve's Rate Hike**: The Fed increased rates by 25 basis points to 4.0%-4.25%, with projections pointing to further hikes in 2027. However, the market's resilience suggests that these moves were largely anticipated (SeekingAlpha).\n\n**Commodity Movements**\n- **Precious Metals Rally**: Gold surged 2.35% and silver jumped 4.40% as investors seek safe havens amidst market volatility and a weakening dollar (CNBC).\n\n💡 Market Insights\n\nToday's session underscores a strong pivot towards technology and semiconductor stocks, driven by robust corporate forecasts and strategic shifts by major investors. The materials and industrials sectors also show strength, indicating a potential rotation into cyclicals. Gold's rebound may signal a search for security as inflation fears persist despite the Fed's hawkish stance. Meanwhile, the decline in Bitcoin and other cryptocurrencies reflects ongoing volatility and uncertainty in digital assets.\n\n⚠️ Risks to Watch\n\n- **Interest Rate Sensitivity**: Further hawkish signals from the Fed could pressure high-growth sectors, particularly if economic data fails to support growth projections.\n- **Tech Sector Volatility**: Legal issues facing Nvidia and uncertainties surrounding AI investments could lead to increased volatility in tech stocks.\n- **Geopolitical Tensions**: Continued geopolitical instability, particularly related to the Russia-Ukraine conflict and Middle Eastern politics, may influence market sentiment.\n\n✅ Opportunities\n\n- **AI and Semiconductor Stocks**: With Broadcom's positive outlook and AMD's strategic positioning, these sectors may present growth opportunities, particularly for investors focused on AI infrastructure.\n- **Materials and Industrials**: As these sectors lead today's gains, they could be attractive for those looking to benefit from potential economic expansion and infrastructure spending.\n- **Gold and Silver**: Given their recent performance, these could serve as a hedge against inflation and currency fluctuations, appealing to risk-averse investors.\n\nIn summary, today's market reflects cautious optimism with a focus on technology and cyclicals, tempered by macroeconomic uncertainties. Investors should remain vigilant of interest rate developments and geopolitical risks while exploring opportunities in sectors poised for growth.",
+ "usage": {
+  "prompt_tokens": 3954,
+  "completion_tokens": 694,
+  "prompt_chars": 12980
+ }
+}
