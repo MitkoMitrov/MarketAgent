@@ -27,6 +27,7 @@ from engine.news_fetcher import fetch_company_news, fetch_market_news
 from engine.news_grouping import DEFAULT_THRESHOLD, group_news
 from engine.rss_fetcher import fetch_rss_news
 from engine.slow_cache import SlowCache
+from engine.site_performance import add_image_variants, embed_initial_data
 from engine.thumbnails import enrich_group_images
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -144,6 +145,8 @@ def main(argv=None) -> int:
         for outcome, n in stats["outcomes"]:
             print(f"     {n:4d} × {outcome}")
 
+    add_image_variants(payload["groups"])
+
     out = Path(args.out)
     if out.exists():
         shutil.rmtree(out)
@@ -157,9 +160,17 @@ def main(argv=None) -> int:
                 json.dumps(dict(details, symbol=sym), ensure_ascii=False), encoding="utf-8")
 
     reports_src = args.data_dir / "reports" if args.data_dir else None
+    reports = {}
     if reports_src and (reports_src / "index.json").exists():
         shutil.copytree(reports_src, out / "reports")
+        try:
+            reports = json.loads((reports_src / "index.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            print("⚠️ Could not embed report index; the client will retry on refresh.")
         print(f"📄 Copied {len(list(reports_src.glob('*.json'))) - 1} AI report(s) to {out}/reports/")
+
+    html = out / "index.html"
+    html.write_text(embed_initial_data(html.read_text(encoding="utf-8"), payload, market, reports), encoding="utf-8")
 
     print(f"✅ {payload['total_articles']} articles → {payload['total_groups']} stories, written to {out}/")
     return 0
