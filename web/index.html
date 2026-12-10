@@ -6,6 +6,7 @@
 <title>MarketAgent</title>
 <meta name="description" content="Watchlist stocks with insider trades, analyst ratings and financials, grouped market news, the US market and economy at a glance, and the daily AI market report.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232563eb'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<!-- INITIAL_IMAGE_PRELOAD -->
 <style>
   :root {
     --bg: #f5f6f8;
@@ -14,12 +15,13 @@
     --border: #e2e5ea;
     --text: #14171c;
     --text-2: #4b5563;
-    --text-3: #6b7280;
-    --accent: #2563eb;
+    --text-3: #59616d;
+    --accent: #1d4ed8;
+    --accent-on: #fff;
     --accent-soft: #e8efff;
-    --up: #0f8a4f;
-    --down: #c8312b;
-    --hold: #b7791f;
+    --up: #08753f;
+    --down: #b42318;
+    --hold: #8a5a12;
     --warn-bg: #fff7e0;
     --warn-text: #7a5300;
     --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
@@ -29,7 +31,7 @@
     :root:not([data-theme="light"]) {
       --bg: #0e1116; --surface: #161a21; --surface-2: #1f242d; --border: #2a303b;
       --text: #e8eaee; --text-2: #b3b9c4; --text-3: #8a92a0; --accent: #6b9bff;
-      --accent-soft: #1b2a4a; --up: #3ccf86; --down: #ff6b63; --hold: #e0b052;
+      --accent-soft: #1b2a4a; --accent-on: #101722; --up: #3ccf86; --down: #ff6b63; --hold: #e0b052;
       --warn-bg: #3a2e10; --warn-text: #f3d48a; --shadow: none;
       color-scheme: dark;
     }
@@ -37,13 +39,13 @@
   :root[data-theme="dark"] {
     --bg: #0e1116; --surface: #161a21; --surface-2: #1f242d; --border: #2a303b;
     --text: #e8eaee; --text-2: #b3b9c4; --text-3: #8a92a0; --accent: #6b9bff;
-    --accent-soft: #1b2a4a; --up: #3ccf86; --down: #ff6b63; --hold: #e0b052;
+    --accent-soft: #1b2a4a; --accent-on: #101722; --up: #3ccf86; --down: #ff6b63; --hold: #e0b052;
     --warn-bg: #3a2e10; --warn-text: #f3d48a; --shadow: none;
     color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -98,9 +100,9 @@
     border: 1px solid var(--border); background: var(--surface); color: var(--text-2); text-decoration: none;
     font: inherit; font-size: 12.5px; font-weight: 500; padding: 4px 10px; border-radius: 999px; cursor: pointer;
   }
-  .chip[aria-pressed="true"], .chip[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip[aria-pressed="true"], .chip[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
   .chip .chg { margin-left: 5px; font-variant-numeric: tabular-nums; }
-  .chip[aria-pressed="true"] .chg, .chip[aria-current="page"] .chg { color: inherit; opacity: .85; }
+  .chip[aria-pressed="true"] .chg, .chip[aria-current="page"] .chg { color: inherit; }
   .search {
     flex: 1 1 200px; max-width: 300px; min-width: 0; border: 1px solid var(--border); background: var(--surface);
     color: var(--text); font: inherit; font-size: 13.5px; padding: 6px 10px; border-radius: 8px;
@@ -117,8 +119,11 @@
   }
 
   /* News cards */
-  .thumb { aspect-ratio: 16 / 9; background: var(--surface-2); display: block; overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb { position: relative; flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 9; background: var(--surface-2); display: block; overflow: hidden; }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .news-more { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 22px; }
+  .news-more button { border: 1px solid var(--accent); border-radius: 8px; padding: 10px 20px; background: var(--accent); color: var(--accent-on); font: inherit; font-weight: 600; cursor: pointer; }
+  .news-more span { font-size: 13px; color: var(--text-3); }
   .thumb.placeholder {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px;
     background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
@@ -272,6 +277,7 @@
 
   footer { color: var(--text-3); font-size: 12px; margin-top: 32px; text-align: center; }
 </style>
+<script type="application/json" id="initial-data">{}</script>
 </head>
 <body>
 <div class="wrap">
@@ -323,7 +329,11 @@
       <input class="search" id="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
     </div>
     <div id="banner"></div>
-    <main class="grid" id="grid" aria-live="polite"></main>
+    <main class="grid" id="grid" aria-live="polite"><div class="empty">Loading news…</div></main>
+    <div class="news-more" id="news-more" hidden>
+      <span id="news-count" role="status"></span>
+      <button id="load-more" type="button" aria-controls="grid">Load more stories</button>
+    </div>
   </section>
 
   <!-- US market -->
@@ -364,6 +374,8 @@
   const REFRESH_MS = 5 * 60 * 1000;
   const STALE_MIN = 75;  // site rebuilds every 30 min; warn after a missed run
   const SIMILAR_VISIBLE = 3;
+  const NEWS_BATCH = 24;
+  const IMAGE_SIZES = "(max-width: 640px) calc(100vw - 34px), (max-width: 1000px) calc((100vw - 54px) / 2), (max-width: 1240px) calc((100vw - 72px) / 3), 390px";
 
   const store = {
     get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -372,6 +384,7 @@
   const state = {
     news: null, market: null, companies: {}, route: { tab: "news", symbol: null },
     sort: store.get("mn.sort", "top"), filter: "all", query: "", insiderAll: false,
+    newsLimit: NEWS_BATCH, newsList: [],
     reports: [], reportId: null, reportCache: {},
   };
   const $ = (id) => document.getElementById(id);
@@ -847,7 +860,6 @@
         el("span", { class: "left" }, h.name, el("span", { class: "meta", style: "display:block" }, h.hours ? `Early close (open ${h.hours} ET)` : "Market closed")),
         el("span", { class: "right" }, `${shortDate(h.date)} ${String(h.date).slice(0, 4)}`)))) : emptyLine("No upcoming holidays listed.")));
 
-    renderEconomy();
   }
 
   function renderEconomy() {
@@ -888,16 +900,39 @@
       el("span", { class: "ph-tickers" }, g.symbols.length ? g.symbols.slice(0, 3).join(" · ") : "Market"),
       el("span", { class: "ph-source" }, g.primary.source || "News"));
   }
-  function thumb(g) {
+  const deferredImages = new WeakMap();
+  const imageObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const img = entry.target;
+      observer.unobserve(img);
+      if (img.isConnected) deferredImages.get(img)?.();
+      deferredImages.delete(img);
+    }
+  }, { rootMargin: "600px 0px" }) : null;
+  function thumb(g, eager = false, high = false) {
     const src = httpsUrl(g.image);
     if (!src) return placeholder(g);
-    const img = el("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
-    img.addEventListener("error", () => img.parentElement && img.parentElement.replaceWith(placeholder(g)), { once: true });
+    const variants = Object.entries(g.image_variants || {}).filter(([w, u]) => /^\d+$/.test(w) && httpsUrl(u));
+    const srcset = variants.map(([w, u]) => `${u} ${w}w`).join(", ");
+    const img = el("img", { alt: "", width: "480", height: "270", loading: eager ? "eager" : "lazy",
+      fetchpriority: high ? "high" : null, decoding: "async", referrerpolicy: "no-referrer" });
+    const load = () => {
+      if (srcset) { img.sizes = IMAGE_SIZES; img.srcset = srcset; }
+      img.src = variants[0]?.[1] || src;
+    };
+    img.addEventListener("error", () => {
+      if (img.getAttribute("srcset")) {
+        img.removeAttribute("srcset"); img.removeAttribute("sizes"); img.src = src;
+      } else if (img.parentElement) img.parentElement.replaceWith(placeholder(g));
+    });
+    if (eager || !imageObserver) load();
+    else { deferredImages.set(img, load); imageObserver.observe(img); }
     const url = safeUrl(g.primary.url);
     return url ? el("a", { class: "thumb", href: url, target: "_blank", rel: "noopener noreferrer", tabindex: "-1", "aria-hidden": "true" }, img)
                : el("div", { class: "thumb" }, img);
   }
-  function card(g) {
+  function card(g, eager = false, high = false) {
     const p = g.primary;
     const tags = el("div", { class: "tags" });
     if (g.symbols.length) g.symbols.forEach((s) => tags.append(el("span", { class: "tag" }, s)));
@@ -918,7 +953,7 @@
       if (hidden.length) inner.append(el("details", { class: "more" }, el("summary", {}, `Show ${hidden.length} more`), el("ul", {}, ...hidden.map(item))));
       body.append(el("div", { class: "similar" }, inner));
     }
-    return el("article", { class: "card" }, thumb(g), body);
+    return el("article", { class: "card" }, thumb(g, eager, high), body);
   }
   function matches(g) {
     if (state.filter === "market" && !g.categories.includes("market")) return false;
@@ -967,21 +1002,44 @@
     const since = m < 1 ? "less than a minute ago" : m < 60 ? `${plural(m, "minute")} ago` : `${plural(h, "hour")} ago`;
     $("status").textContent = `Last time updated ${since}`;
     $("status").title = gen.toLocaleString();
-    $("banner").replaceChildren(mins > STALE_MIN
-      ? el("div", { class: "banner" }, `This page hasn't refreshed for ${Math.round(mins)} minutes. The scheduled update may be delayed.`) : "");
+    const warning = mins > STALE_MIN ? `This page hasn't refreshed for ${Math.round(mins)} minutes. The scheduled update may be delayed.` : "";
+    if ($("banner").textContent !== warning) $("banner").replaceChildren(warning ? el("div", { class: "banner" }, warning) : "");
   }
-  function renderNews() {
+  function renderNews(reset = false) {
     const d = state.news;
     if (!d) return;
+    if (reset) state.newsLimit = NEWS_BATCH;
     document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
     document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.filter)));
-    const list = sorted(d.groups.filter(matches));
-    $("grid").replaceChildren(...(list.length ? list.map(card)
+    state.newsList = sorted(d.groups.filter(matches));
+    const list = state.newsList.slice(0, state.newsLimit);
+    const columns = window.matchMedia("(max-width: 640px)").matches ? 1 : window.matchMedia("(max-width: 1000px)").matches ? 2 : 3;
+    const priority = list.slice(0, columns).findIndex((g) => httpsUrl(g.image));
+    imageObserver?.disconnect();
+    $("grid").replaceChildren(...(list.length ? list.map((g, i) => card(g, i < columns, i === priority))
       : [el("div", { class: "empty" }, d.groups.length ? "No stories match this filter." : "No news in the last 24 hours.")]));
+    updateNewsMore();
     const dupes = d.total_articles - d.total_groups;
     $("news-note").textContent = `Last ${d.window_hours}h · ${d.total_groups} stories from ${d.total_articles} articles` +
       (dupes > 0 ? ` · ${dupes} duplicates grouped (≥ ${Math.round(d.threshold * 100)}% similar)` : "");
-    renderStatus();
+  }
+  function updateNewsMore() {
+    const total = state.newsList.length, shown = Math.min(state.newsLimit, total);
+    $("news-more").hidden = !total;
+    $("news-count").textContent = `Showing ${shown} of ${total} stories`;
+    $("load-more").hidden = shown >= total;
+  }
+  function loadMore() {
+    const from = state.newsLimit;
+    const next = state.newsList.slice(from, from + NEWS_BATCH);
+    if (!next.length) return;
+    state.newsLimit += NEWS_BATCH;
+    const cards = next.map((g) => card(g));
+    $("grid").append(...cards);
+    updateNewsMore();
+    // Move keyboard focus to the first newly available story without trapping it on the button.
+    const link = cards[0].querySelector("h2 a");
+    if (link) link.focus();
   }
 
   /* ---------- Daily report ---------- */
@@ -1045,10 +1103,13 @@
   }
   async function loadReports() {
     try {
-      const res = await fetch(`reports/index.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch("reports/index.json", { cache: "no-cache" });
       if (!res.ok) throw new Error(res.status);
       state.reports = (await res.json()).reports || [];
-    } catch { state.reports = []; }
+    } catch { /* Retain the last successful index on a transient failure. */ }
+    renderReportIndex();
+  }
+  function renderReportIndex() {
     const has = state.reports.length > 0;
     $("tab-report").hidden = !has;
     if (!has) return;
@@ -1067,7 +1128,7 @@
     if (h === "stocks") return { tab: "watchlist", symbol: null };
     return { tab: TABS.includes(h) ? h : TABS[0], symbol: null };
   }
-  function applyRoute() {
+  function applyRoute(event, render = true) {
     state.route = parseHash();
     const tab = state.route.tab;
     const navTab = tab === "company" ? "watchlist" : tab;
@@ -1078,16 +1139,36 @@
     $("view-market").hidden = tab !== "market";
     $("view-economy").hidden = tab !== "economy";
     $("view-report").hidden = tab !== "report";
-    if (tab === "company") { state.insiderAll = false; renderCompany(); window.scrollTo(0, 0); }
-    if (tab === "report") showReport(state.reportId);
+    if (tab === "company") { state.insiderAll = false; window.scrollTo(0, 0); }
+    if (render) renderActiveView();
   }
 
+  function renderActiveView() {
+    switch (state.route.tab) {
+      case "news": renderNews(); break;
+      case "watchlist": renderWatchlist(); break;
+      case "company": renderCompany(); break;
+      case "market": renderMarket(); break;
+      case "economy": if (state.market?.indices) renderEconomy(); break;
+      case "report": showReport(state.reportId); break;
+    }
+  }
+  function renderData() {
+    renderPill();
+    const hasMarket = !!state.market?.indices;
+    $("tab-market").hidden = !hasMarket;
+    $("tab-economy").hidden = !hasMarket;
+    renderChips();
+    renderStatus();
+    renderActiveView();
+  }
   async function getJson(url) {
-    const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+    const res = await fetch(url, { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   }
   async function loadData() {
+    const previousNews = state.news?.generated_at, previousMarket = state.market?.generated_at;
     const [news, market] = await Promise.allSettled([getJson("news.json"), getJson("market.json")]);
     if (news.status === "fulfilled") {
       state.news = news.value;
@@ -1098,32 +1179,41 @@
     if (market.status === "fulfilled") state.market = market.value;
     else if (!state.market) $("stocks").replaceChildren(el("div", { class: "empty" }, `Couldn't load stock data (${market.reason.message}).`));
     if (!state.news && !state.market) { $("status").textContent = "Couldn't load data."; return; }
-    renderPill();
-    renderWatchlist();
-    renderChips();
-    renderNews();
-    renderMarket();
-    renderStatus();
-    if (state.route.tab === "company") renderCompany();
+    if (previousNews !== state.news?.generated_at || previousMarket !== state.market?.generated_at) renderData();
+    else renderStatus();
   }
   const refresh = () => { loadData(); loadReports(); };
 
   document.addEventListener("click", (e) => {
     const go = e.target.closest("[data-goto]");
-    if (go) { state.filter = go.dataset.goto; location.hash = "#news"; renderNews(); return; }
+    if (go) { state.filter = go.dataset.goto; state.newsLimit = NEWS_BATCH; location.hash = "#news"; if (state.route.tab === "news") renderNews(true); return; }
     const sortBtn = e.target.closest("[data-sort]");
-    if (sortBtn) { state.sort = sortBtn.dataset.sort; store.set("mn.sort", state.sort); renderNews(); return; }
+    if (sortBtn) { state.sort = sortBtn.dataset.sort; store.set("mn.sort", state.sort); renderNews(true); return; }
     const chip = e.target.closest("[data-filter]");
-    if (chip) { state.filter = chip.dataset.filter; renderNews(); return; }
+    if (chip) { state.filter = chip.dataset.filter; renderNews(true); return; }
     const ins = e.target.closest("[data-insiders]");
     if (ins) { state.insiderAll = ins.dataset.insiders === "all"; renderCompany(); }
   });
-  $("search").addEventListener("input", (e) => { state.query = e.target.value.trim().toLowerCase(); renderNews(); });
+  $("search").addEventListener("input", (e) => { state.query = e.target.value.trim().toLowerCase(); renderNews(true); });
+  $("load-more").addEventListener("click", loadMore);
   $("report-select").addEventListener("change", (e) => showReport(e.target.value));
   window.addEventListener("hashchange", applyRoute);
 
-  applyRoute();
-  refresh();
+  // The generated page carries the same snapshot as the refresh endpoints.
+  // Render it before the first paint; raw web/index.html still works with JSON files.
+  let initial = {};
+  try { initial = JSON.parse($("initial-data").textContent); } catch {}
+  if (initial.news && initial.market) {
+    state.news = initial.news;
+    state.market = initial.market;
+    state.reports = initial.reports?.reports || [];
+    renderReportIndex();
+    applyRoute(null, false);
+    renderData();
+  } else {
+    applyRoute();
+    refresh();
+  }
   setInterval(refresh, REFRESH_MS);
   setInterval(renderStatus, 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
