@@ -1,0 +1,71 @@
+{
+ "id": "2026-12-11-after-market",
+ "date": "2026-12-11",
+ "session": "after-market",
+ "generated_at": "2026-12-11T11:04:47+00:00",
+ "snapshot_time": "2026-12-11T11:03:37.042983+00:00",
+ "stocks": [
+  {
+   "symbol": "QQQ",
+   "name": "QQQ",
+   "price": 632.6,
+   "change": -21.09,
+   "change_percent": -3.2263
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla Inc",
+   "price": 347.87,
+   "change": -1.15,
+   "change_percent": -0.3295
+  },
+  {
+   "symbol": "AMD",
+   "name": "Advanced Micro Devices, Inc.",
+   "price": 407.45,
+   "change": -30.4,
+   "change_percent": -6.943
+  },
+  {
+   "symbol": "GOOG",
+   "name": "Alphabet Inc.",
+   "price": 268.34,
+   "change": -10.25,
+   "change_percent": -3.6792
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "price": 125.57,
+   "change": -7.25,
+   "change_percent": -5.4585
+  },
+  {
+   "symbol": "MSTR",
+   "name": "Strategy Inc",
+   "price": 64.33,
+   "change": -5.77,
+   "change_percent": -8.2311
+  },
+  {
+   "symbol": "SMCI",
+   "name": "Super Micro Computer Inc",
+   "price": 22.37,
+   "change": -1.5,
+   "change_percent": -6.284
+  },
+  {
+   "symbol": "ANT",
+   "name": "Anthropic, PBC",
+   "price": 116.2,
+   "change": -2.27,
+   "change_percent": -1.9161
+  }
+ ],
+ "text": "📊 Executive Summary\n\nToday's market sentiment is overwhelmingly bearish as major indices, including the S&P 500, Dow Jones, and Nasdaq 100, all experienced declines of over 3%. This pullback is primarily driven by the Federal Reserve's hawkish stance and concerns over AI funding, which have spooked investors. Technology stocks, particularly within the semiconductor space, were hit hardest, with NVIDIA and AMD suffering significant losses due to regulatory and funding fears. The volatility index surged, indicating heightened market uncertainty.\n\n📰 Key News & Catalysts\n\n**Federal Reserve & Macro Concerns**\nThe Federal Reserve's indication of potential further interest rate hikes has unsettled markets, leading to a broad sell-off as investors recalibrate their expectations for future economic conditions (3 outlets: CNBC, MarketWatch, Yahoo; 5 articles).\n\n**Technology Sector Under Pressure**\nTechnology stocks experienced notable declines, with NVIDIA dropping 5.46% amid concerns over AI sector profitability and regulatory scrutiny. AMD also fell sharply by 6.94% following fears over AI spending cuts and delayed filings (Yahoo, 5 articles). These moves reflect broader anxieties about the sector's growth prospects and regulatory challenges.\n\n**Commodities & Currency Movements**\nCommodities like gold and silver saw significant declines, with gold down 4.13% and silver plummeting 7.62%, influenced by a stronger US dollar, which increased by 1.17%. Meanwhile, natural gas soared by 9.17%, driven by ongoing supply concerns (Investing.com, CNBC).\n\n💡 Market Insights\n\nThe current market environment is characterized by a flight to safety, as evidenced by gains in Treasury ETFs and a spike in the volatility index. The technology sector, particularly semiconductors, appears vulnerable due to regulatory and market dynamics. Meanwhile, consumer staples and communication sectors showed relative resilience compared to the broader market.\n\nTechnically, indices like the Nasdaq 100 are approaching key support levels, which could prompt a reassessment of risk among investors. The steep sell-off in precious metals, despite their traditional safe-haven status, underscores the heightened influence of dollar strength.\n\n⚠️ Risks to Watch\n\n- **Further Rate Hikes:** Continued hawkish rhetoric from the Federal Reserve could exacerbate market volatility and pressure high-growth sectors.\n- **Regulatory Challenges:** Ongoing scrutiny in the AI sector, particularly concerning data privacy and export controls, could lead to additional headwinds for tech stocks.\n- **Geopolitical Tensions:** Developments in the Middle East and their impact on oil prices remain a wildcard that could affect global markets.\n\n✅ Opportunities\n\n- **Treasuries as Safe Havens:** Given the current risk-off sentiment, Treasury bonds could offer a refuge for investors seeking stability amid equity market turmoil.\n- **Selective Consumer Staples:** Despite broader market declines, consumer staples have shown relative strength, suggesting potential defensive investment opportunities.\n- **Natural Gas Surge:** With natural gas experiencing a significant price increase, energy companies involved in natural gas production may present short-term trading opportunities.\n\nIn conclusion, today's market moves highlight a significant recalibration of investor sentiment driven by macroeconomic and sector-specific concerns. While risks are pronounced, opportunities exist for those seeking stability or willing to navigate the current volatility with a strategic approach.",
+ "usage": {
+  "prompt_tokens": 4162,
+  "completion_tokens": 655,
+  "prompt_chars": 13827
+ }
+}
