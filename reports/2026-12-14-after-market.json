@@ -1,0 +1,71 @@
+{
+ "id": "2026-12-14-after-market",
+ "date": "2026-12-14",
+ "session": "after-market",
+ "generated_at": "2026-12-14T09:39:29+00:00",
+ "snapshot_time": "2026-12-14T09:38:19.877338+00:00",
+ "stocks": [
+  {
+   "symbol": "QQQ",
+   "name": "QQQ",
+   "price": 640.57,
+   "change": 7.97,
+   "change_percent": 1.2599
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla Inc",
+   "price": 349.17,
+   "change": 1.3,
+   "change_percent": 0.3737
+  },
+  {
+   "symbol": "AMD",
+   "name": "Advanced Micro Devices, Inc.",
+   "price": 420.28,
+   "change": 12.83,
+   "change_percent": 3.1489
+  },
+  {
+   "symbol": "GOOG",
+   "name": "Alphabet Inc.",
+   "price": 264.8,
+   "change": -3.54,
+   "change_percent": -1.3192
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA Corporation",
+   "price": 127.53,
+   "change": 1.96,
+   "change_percent": 1.5609
+  },
+  {
+   "symbol": "MSTR",
+   "name": "Strategy Inc",
+   "price": 60.16,
+   "change": -4.17,
+   "change_percent": -6.4822
+  },
+  {
+   "symbol": "SMCI",
+   "name": "Super Micro Computer Inc",
+   "price": 21.58,
+   "change": -0.79,
+   "change_percent": -3.5315
+  },
+  {
+   "symbol": "ANT",
+   "name": "Anthropic, PBC",
+   "price": 121.64,
+   "change": 5.44,
+   "change_percent": 4.6816
+  }
+ ],
+ "text": "📊 Executive Summary\n\nToday's pre-market session indicates a mixed sentiment across major indices, with the Nasdaq 100 leading the gains at +1.26%, driven by strength in technology and communication sectors. The S&P 500 also shows a modest gain of +0.25%, while the Dow Jones is slightly down by -0.28%, reflecting sector rotations and specific stock movements. Notably, the Energy sector is under significant pressure, declining by -4.81%, primarily due to a sharp drop in crude oil prices by -5.47%. Meanwhile, volatility as measured by the VIX is down by -3.09%, suggesting a reduction in market anxiety. Key stock movements include a strong rally in AMD, up +3.15%, while Alphabet and Strategy Inc see declines of -1.32% and -6.48% respectively, influenced by sector-specific news.\n\n📰 Key News & Catalysts\n\n**Technology & AI Developments**\n- **AMD** surged +3.15% after positive sentiment around AI chipmakers, highlighted by Marvell Technology's strong performance. Concerns remain about overvaluation in the sector, as noted by Jim Chanos.\n- **NVIDIA** increased by +1.56% amidst discussions about potential guidance adjustments for 2027, impacting the broader semiconductor industry.\n- **Alphabet** faced a decline of -1.32%, as reports suggest internal use of its TPU V9 chips, raising concerns about competitive positioning in the AI space.\n\n**Energy Sector Decline**\n- Crude oil prices dropped by -5.47%, impacting the Energy sector significantly. This decline follows geopolitical tensions in the Middle East, affecting supply forecasts.\n\n**Market-Wide Economic Indicators**\n- US Treasury yields edged higher as investors brace for potential further rate hikes, maintaining pressure on sectors sensitive to interest rates, such as Utilities and Consumer Staples.\n\n💡 Market Insights\n\nThe market appears to be navigating a transition period with technology stocks regaining some momentum, particularly in AI and semiconductor spaces. However, the Energy sector's decline, driven by falling oil prices and geopolitical factors, presents a contrasting narrative. The Communication sector's outperformance, led by key players like NVIDIA and AMD, highlights ongoing investor interest in tech advancements. Meanwhile, fears of potential overvaluation and regulatory challenges in AI remain persistent themes. \n\n⚠️ Risks to Watch\n\n- **Geopolitical Uncertainties**: Continued Middle East tensions could further impact oil prices and energy stocks.\n- **Regulatory and Economic Policies**: Potential Fed rate hikes pose risks to high-growth sectors, while AI's regulatory environment could impact innovation and stock valuations.\n- **Market Valuations**: Concerns about tech stock valuations, particularly in AI, suggest caution in overextended positions.\n\n✅ Opportunities\n\n- **Tech Sector Momentum**: With strong earnings and positive outlooks in AI and semiconductors, companies like AMD and NVIDIA present opportunities for gains.\n- **Communication Sector Gains**: As the top-performing sector, investments in communication and related technologies might offer continued growth prospects.\n- **Interest Rate Plays**: With rising Treasury yields, financial instruments and sectors that benefit from higher rates could present attractive entry points.\n\nInvestors should remain vigilant about sector-specific developments and macroeconomic indicators, particularly as market dynamics continue to evolve with geopolitical and regulatory shifts.",
+ "usage": {
+  "prompt_tokens": 3565,
+  "completion_tokens": 670,
+  "prompt_chars": 11601
+ }
+}
