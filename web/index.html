@@ -276,6 +276,9 @@
   .disclaimer { font-size: 12px; color: var(--text-3); margin-top: 10px; }
 
   footer { color: var(--text-3); font-size: 12px; margin-top: 32px; text-align: center; }
+  .analytics-footer { margin-top: 10px; }
+  .analytics-footer button { text-decoration: underline; padding: 5px 3px; }
+  .analytics-footer p { margin: 7px 0; }
 </style>
 <script type="application/json" id="initial-data">{}</script>
 </head>
@@ -366,7 +369,18 @@
     <p class="disclaimer">AI-generated summary of public market data and news. Not investment advice.</p>
   </section>
 
-  <footer id="footer">Data from Finnhub and SEC filings · Prices may be delayed · Not investment advice</footer>
+  <footer id="footer">
+    Data from Finnhub and SEC filings · Prices may be delayed · Not investment advice
+    <div class="analytics-footer" data-analytics-footer hidden>
+      <button class="linkish" type="button" data-analytics-preferences aria-controls="analytics-preferences" aria-expanded="false">Analytics preferences</button>
+      <section id="analytics-preferences" data-analytics-panel aria-label="Analytics preferences" hidden>
+        <p>MarketAgent uses Google Analytics cookies automatically to measure visits. Choose Decline to stop future tracking. <a href="https://policies.google.com/privacy">Google’s privacy policy</a>.</p>
+        <p data-analytics-status role="status"></p>
+        <button class="linkish" type="button" data-analytics-accept>Keep analytics on</button>
+        <button class="linkish" type="button" data-analytics-decline>Decline</button>
+      </section>
+    </div>
+  </footer>
 </div>
 
 <script>
@@ -1219,5 +1233,6 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 })();
 </script>
+<script src="./analytics.js" defer></script>
 </body>
 </html>
