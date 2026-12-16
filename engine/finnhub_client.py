@@ -1,5 +1,5 @@
 """
-Shared Finnhub configuration: watchlist symbols, a lazily created API client, a raw
+Shared Finnhub configuration: a lazily created API client, a raw
 GET helper for endpoints the Python client doesn't cover, and a rate limiter.
 
 Importing this module has no side effects; the client is only built (and the
@@ -16,9 +16,6 @@ import requests
 from dotenv import load_dotenv
 
 load_dotenv()
-
-# Single source of truth for the watchlist (used by snapshots, earnings, news site).
-SYMBOLS = ["QQQ", "TSLA", "AMD", "GOOG", "NVDA", "MSTR", "SMCI", "ANT"]
 
 API_BASE = "https://finnhub.io/api/v1"
 MAX_CALLS_PER_MIN = 50  # free tier allows 60/min; keep a margin

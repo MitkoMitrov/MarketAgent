@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from engine.company_data import card_summary, fetch_company_details
-from engine.finnhub_client import SYMBOLS
+from engine.watchlist import SITE_SYMBOLS
 from engine.market_data import fetch_stocks
 from engine.market_overview import fetch_overview
 from engine.news_fetcher import fetch_company_news, fetch_market_news
@@ -41,15 +41,15 @@ SLOW_CACHE = PROJECT_ROOT / ".cache" / "finnhub_slow.json"
 
 def collect_live_news() -> list:
     items = []
-    for symbol in SYMBOLS:
+    for symbol in SITE_SYMBOLS:
         print(f"  → {symbol} company news...")
         items += fetch_company_news(symbol, hours=WINDOW_HOURS)
     print("  → market news...")
-    items += fetch_market_news(hours=WINDOW_HOURS)
+    items += fetch_market_news(hours=WINDOW_HOURS, symbols=SITE_SYMBOLS)
     # Other outlets (CNBC, MarketWatch, WSJ, Investing.com): Finnhub's company
     # news is mostly Yahoo Finance.
     print("  → RSS feeds...")
-    items += fetch_rss_news(hours=WINDOW_HOURS)
+    items += fetch_rss_news(hours=WINDOW_HOURS, symbols=SITE_SYMBOLS)
     return items
 
 
@@ -91,7 +91,7 @@ def build_payload(items: list, threshold: float = DEFAULT_THRESHOLD) -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "window_hours": WINDOW_HOURS,
         "threshold": threshold,
-        "symbols": SYMBOLS,
+        "symbols": SITE_SYMBOLS,
         "total_articles": len(items),
         "total_groups": len(groups),
         "groups": groups,
@@ -122,7 +122,7 @@ def main(argv=None) -> int:
         stocks, earnings = collect_snapshot_stocks(args.snapshot), []
     else:
         print("📈 Collecting stock data...")
-        stocks, earnings = fetch_stocks(SYMBOLS, cache_path=META_CACHE, with_earnings=True)
+        stocks, earnings = fetch_stocks(SITE_SYMBOLS, cache_path=META_CACHE, with_earnings=True)
         cache = SlowCache(SLOW_CACHE)
         try:
             for sym, info in stocks.items():

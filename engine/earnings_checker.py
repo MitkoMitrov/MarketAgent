@@ -6,6 +6,8 @@ import json
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from engine.watchlist import REPORT_SYMBOLS
+
 
 def load_earnings_data():
     """Load cached earnings data from file."""
@@ -44,6 +46,8 @@ def get_upcoming_earnings(days_ahead=7):
     future_date = today_start + timedelta(days=days_ahead)
     
     for symbol, data in earnings_data.get("earnings", {}).items():
+        if symbol not in REPORT_SYMBOLS:
+            continue
         # Handle both formats: direct list or nested earningsCalendar
         if isinstance(data, dict) and "earningsCalendar" in data:
             earnings_list = data["earningsCalendar"]

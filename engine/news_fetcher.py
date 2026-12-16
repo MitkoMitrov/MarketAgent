@@ -5,21 +5,25 @@ All functions return items in one normalized shape:
     {"headline", "source", "summary", "url", "image", "timestamp", "symbols": [...], "category"}
 where category is "company" or "market", and image is "" when there is no real thumbnail.
 """
+import re
 from datetime import datetime, timedelta, timezone
 
-from engine.finnhub_client import SYMBOLS, get_client, throttle
+from engine.finnhub_client import get_client, throttle
+from engine.watchlist import REPORT_SYMBOLS, tag_symbols
 
 _POSITIVE_KEYWORDS = {
     # Macro & indices
-    'gdp', 'cpi', 'pce', 'inflation', 'unemployment', 'jobs report', 'payrolls', 'ism', 'pmi',
-    'fomc', 'fed', 'interest rate', 'rates', 'yields', 'treasury', 'bond', 'recession',
+    'stocks', 'stock market', 'equities', 'futures', 'gdp', 'cpi', 'pce', 'inflation',
+    'unemployment', 'jobs report', 'payrolls', 'ism', 'pmi',
+    'fomc', 'fed', 'interest rate', 'rates', 'yields', 'treasury', 'bonds', 'bond', 'recession',
     's&p', 'sp500', 's&p 500', 'nasdaq', 'dow', 'vix', 'volatility',
     # Corporate actions & market events
-    'earnings', 'guidance', 'revenue', 'eps', 'dividend', 'buyback', 'merger', 'acquisition', 'deal',
+    'earnings', 'revenues', 'buybacks', 'mergers', 'acquisitions',
+    'guidance', 'revenue', 'eps', 'dividend', 'dividends', 'buyback', 'merger', 'acquisition', 'deal',
     'ipo', 'spac', 'antitrust', 'regulator', 'sec', 'doj', 'lawsuit', 'settlement', 'recall',
     'upgrade', 'downgrade', 'price target', 'outlook',
     # Sectors & assets
-    'semiconductor', 'chip', 'ai', 'cloud', 'software', 'cybersecurity', 'energy', 'opec',
+    'semiconductor', 'semiconductors', 'chip', 'chips', 'ai', 'cloud', 'software', 'cybersecurity', 'energy', 'opec',
     'oil', 'gas', 'wti', 'brent', 'gold', 'silver', 'copper', 'commodities',
     'crypto', 'bitcoin', 'ethereum'
 }
@@ -27,35 +31,29 @@ _POSITIVE_KEYWORDS = {
 _NEGATIVE_KEYWORDS = {
     # Lifestyle / personal finance / career advice
     'how to', 'advice', 'tips', 'beginners', 'job seeker', 'career', 'resume', 'interview',
-    'linkedin', 'years old', 'year-old', 'ice cream', 'home ', 'real estate tips', 'retire',
+    'linkedin', 'years old', 'year-old', 'ice cream', 'home', 'real estate tips', 'retire',
     'retirement', '401(k)', 'credit score', 'save money', 'budget', 'debt payoff', 'student loan',
     'frugal', 'side hustle', 'parents', 'kids', 'family', 'holiday gifts'
 }
 
 
-def _contains_any(text: str, terms) -> bool:
-    if not text:
-        return False
-    tl = text.lower()
-    return any(t in tl for t in terms)
+def _keywords(terms):
+    # Short tokens like AI and SEC must not match "said" or "second".
+    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(terms))) + r")(?!\w)", re.I)
 
 
-def _mentions_watchlist(text: str, symbols) -> bool:
-    if not text:
-        return False
-    tu = text.upper()
-    if any(sym in tu for sym in symbols):
-        return True
-    return any(k in tu for k in ['S&P', 'NASDAQ', 'DOW'])
+_POSITIVE = _keywords(_POSITIVE_KEYWORDS)
+_NEGATIVE = _keywords(_NEGATIVE_KEYWORDS)
 
 
 def _related_symbols(item: dict, symbols) -> list:
     related = item.get('related', '') or ''  # comma-separated tickers when present
     rel = {s.strip().upper() for s in related.split(',') if s.strip()}
-    return sorted(rel.intersection(symbols))
+    text = f"{item.get('headline', '')} {item.get('summary', '')}"
+    return sorted(rel.intersection(symbols).union(tag_symbols(text, symbols)))
 
 
-def is_relevant_market_news(item: dict, symbols=SYMBOLS) -> bool:
+def is_relevant_market_news(item: dict, symbols=REPORT_SYMBOLS) -> bool:
     """Heuristic relevance check for market news.
     Keep if it mentions watchlist symbols/indices or contains market/macro/corporate
     action keywords, and does not contain lifestyle/personal-finance terms.
@@ -63,13 +61,10 @@ def is_relevant_market_news(item: dict, symbols=SYMBOLS) -> bool:
     headline = item.get('headline', '') or ''
     summary = item.get('summary', '') or ''
 
-    if _contains_any(headline, _NEGATIVE_KEYWORDS) or _contains_any(summary, _NEGATIVE_KEYWORDS):
+    text = f"{headline} {summary}"
+    if _NEGATIVE.search(text):
         return False
-    if _related_symbols(item, symbols):
-        return True
-    if _mentions_watchlist(headline, symbols) or _mentions_watchlist(summary, symbols):
-        return True
-    return _contains_any(headline, _POSITIVE_KEYWORDS) or _contains_any(summary, _POSITIVE_KEYWORDS)
+    return bool(_related_symbols(item, symbols) or _POSITIVE.search(text))
 
 
 # Publisher/source logos that Finnhub returns instead of an article image.
@@ -122,7 +117,7 @@ def fetch_company_news(symbol: str, hours: int = 24, limit=None) -> list:
         return []
 
 
-def fetch_market_news(hours: int = 24, symbols=SYMBOLS) -> list:
+def fetch_market_news(hours: int = 24, symbols=REPORT_SYMBOLS) -> list:
     """Fetch general market news for the past `hours`, keeping market-relevant items only."""
     try:
         cutoff = int((datetime.now(timezone.utc) - timedelta(hours=hours)).timestamp())
