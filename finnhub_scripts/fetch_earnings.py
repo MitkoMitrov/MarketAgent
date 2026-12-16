@@ -4,11 +4,17 @@ Fetches earnings for all configured stocks for the year 2026.
 Data is cached locally and reused throughout the year.
 """
 import os
+import sys
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 from dotenv import load_dotenv
 import finnhub
+
+if __package__ in (None, ""):  # Support python finnhub_scripts/fetch_earnings.py
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from engine.watchlist import REPORT_SYMBOLS
 
 # Load environment
 load_dotenv()
@@ -18,9 +24,6 @@ if not FINNHUB_API_KEY:
 
 # Initialize Finnhub client
 finnhub_client = finnhub.Client(api_key=FINNHUB_API_KEY)
-
-# Settings
-SYMBOLS = ["TSLA", "AMD", "QQQ", "GOOG", "NVDA", "MSTR", "SMCI", "ANT"]
 
 # Get project root and create data directory
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,9 +59,9 @@ def main():
     
     all_earnings = {}
     
-    print(f"\n🔍 Fetching earnings data for {len(SYMBOLS)} stocks...")
+    print(f"\n🔍 Fetching earnings data for {len(REPORT_SYMBOLS)} stocks...")
     
-    for symbol in SYMBOLS:
+    for symbol in REPORT_SYMBOLS:
         print(f"   ➜ Fetching {symbol}...", end=" ")
         earnings = fetch_earnings_calendar(symbol)
         if earnings:
@@ -72,7 +75,7 @@ def main():
     earnings_data = {
         "fetched_at": datetime.now(timezone.utc).isoformat(),
         "year": 2026,
-        "symbols": SYMBOLS,
+        "symbols": REPORT_SYMBOLS,
         "earnings": all_earnings
     }
     
@@ -85,7 +88,7 @@ def main():
         # Print summary
         total_earnings = sum(len(e) for e in all_earnings.values())
         print(f"\n📊 Summary:")
-        print(f"   Total stocks: {len(SYMBOLS)}")
+        print(f"   Total stocks: {len(REPORT_SYMBOLS)}")
         print(f"   Total earnings found: {total_earnings}")
         for symbol, earnings in all_earnings.items():
             if earnings:
