@@ -28,7 +28,7 @@ from email.utils import parsedate_to_datetime
 
 import requests
 
-from engine.finnhub_client import SYMBOLS
+from engine.watchlist import REPORT_SYMBOLS, tag_symbols
 from engine.news_fetcher import clean_image_url, is_relevant_market_news
 
 # (source shown on the site, feed URL)
@@ -46,21 +46,6 @@ MARKET_FEEDS = [
 TOPIC_FEEDS = [
     ("CNBC", "https://www.cnbc.com/id/19854910/device/rss/rss.html"),        # Technology
 ]
-
-# Names that identify each watchlist stock in a headline or summary. Whole words only;
-# names are matched case-insensitively, tickers only in upper case ("AMD", not "amd").
-# Keep names distinctive: "Strategy" or "Musk" alone would tag unrelated stories.
-COMPANY_NAMES = {
-    "QQQ": ["Nasdaq 100", "Nasdaq-100", "Invesco QQQ"],
-    "TSLA": ["Tesla"],
-    "AMD": ["Advanced Micro Devices", "Lisa Su"],
-    "GOOG": ["Alphabet", "Google", "Waymo", "Sundar Pichai"],
-    "NVDA": ["Nvidia", "Jensen Huang"],
-    "MSTR": ["MicroStrategy", "Michael Saylor", "Strategy Inc"],
-    "SMCI": ["Super Micro", "Supermicro"],
-    "ANT": ["Anthropic", "Dario Amodei"],
-}
-_TICKER_ONLY = {"QQQ", "ANT"}  # also common words / too short to match bare: need $ or ( )
 
 # Left out on purpose:
 #   * Seeking Alpha (market_currents.xml, api/sa/combined/<symbol>.xml): items carry only a
@@ -173,24 +158,6 @@ def parse_feed(xml_bytes: bytes, source: str) -> list:
     return out
 
 
-def _symbol_patterns(symbols):
-    out = {}
-    for sym in symbols:
-        names = COMPANY_NAMES.get(sym, [])
-        parts = [rf"(?i:\b{re.escape(n)}\b)" for n in names]
-        if sym in _TICKER_ONLY:  # "$ANT", "(ANT)", "NASDAQ:ANT"
-            parts.append(rf"(?:\${sym}\b|\({sym}\)|:{sym}\b)")
-        else:
-            parts.append(rf"\b{sym}\b")
-        out[sym] = re.compile("|".join(parts))
-    return out
-
-
-def tag_symbols(text: str, symbols=SYMBOLS) -> list:
-    """Watchlist tickers a story is about, from company names and tickers in its text."""
-    return sorted(sym for sym, pat in _symbol_patterns(symbols).items() if pat.search(text or ""))
-
-
 def _get(url: str) -> bytes:
     with requests.get(url, headers=HEADERS, timeout=TIMEOUT_S, stream=True) as r:
         r.raise_for_status()
@@ -208,7 +175,7 @@ def _fetch(job):
         return job, [], f"{type(e).__name__}: {e}"[:160]
 
 
-def fetch_rss_news(hours: int = 24, symbols=SYMBOLS, workers: int = 8) -> list:
+def fetch_rss_news(hours: int = 24, symbols=REPORT_SYMBOLS, workers: int = 8) -> list:
     """Fetch all feeds in parallel; return normalized items from the last `hours`."""
     cutoff = int((datetime.now(timezone.utc) - timedelta(hours=hours)).timestamp())
     jobs = [(src, url, None) for src, url in MARKET_FEEDS]

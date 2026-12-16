@@ -47,7 +47,7 @@ class ParseFeedTests(unittest.TestCase):
 
 class TagSymbolsTests(unittest.TestCase):
     def test_company_names_and_tickers(self):
-        self.assertEqual(tag_symbols("Nvidia and AMD rally as Jensen Huang touts demand"), ["AMD", "NVDA"])
+        self.assertEqual(tag_symbols("Nvidia and MU rally as Jensen Huang touts demand"), ["MU", "NVDA"])
         self.assertEqual(tag_symbols("Alphabet's Waymo expands; Tesla robotaxi trails"), ["GOOG", "TSLA"])
         self.assertEqual(tag_symbols("Anthropic shares (ANT) jump after Claude launch"), ["ANT"])
         self.assertEqual(tag_symbols("Super Micro and Supermicro servers"), ["SMCI"])

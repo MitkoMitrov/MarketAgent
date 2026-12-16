@@ -12,7 +12,7 @@ import json
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from engine.finnhub_client import SYMBOLS
+from engine.watchlist import REPORT_SYMBOLS, SITE_SYMBOLS, tag_symbols
 from engine.market_data import fetch_stocks
 from engine.market_overview import ECONOMY, INDICES, SECTORS, _tiles
 from engine.news_fetcher import fetch_company_news, fetch_market_news
@@ -34,6 +34,13 @@ def determine_market_session():
     return "closed"
 
 
+def _report_story(item):
+    # A site-only stock can also arrive via a general market feed.
+    tags = set(item.get("symbols", []))
+    tags.update(tag_symbols(f"{item['headline']} {item.get('summary', '')}", SITE_SYMBOLS))
+    return not tags or bool(tags.intersection(REPORT_SYMBOLS))
+
+
 def build_snapshot():
     """Build comprehensive market snapshot."""
     print("📥 Fetching market data from Finnhub...")
@@ -46,9 +53,9 @@ def build_snapshot():
         "market_news": []
     }
 
-    snapshot["stocks"], _ = fetch_stocks(SYMBOLS)
+    snapshot["stocks"], _ = fetch_stocks(REPORT_SYMBOLS)
 
-    for symbol in SYMBOLS:
+    for symbol in REPORT_SYMBOLS:
         for item in fetch_company_news(symbol):
             snapshot["news"].append({
                 "symbol": symbol,
@@ -60,7 +67,9 @@ def build_snapshot():
                 "timestamp": item["timestamp"],
             })
 
-    for item in fetch_market_news(hours=24):
+    for item in fetch_market_news(hours=24, symbols=SITE_SYMBOLS):
+        if not _report_story(item):
+            continue
         snapshot["market_news"].append({
             "headline": item["headline"],
             "source": item["source"],
@@ -72,7 +81,7 @@ def build_snapshot():
 
     # Extra context for the AI report only (Telegram messages keep using the keys above).
     print("📥 Fetching RSS news...")
-    snapshot["rss_news"] = fetch_rss_news(hours=24)
+    snapshot["rss_news"] = [item for item in fetch_rss_news(hours=24, symbols=REPORT_SYMBOLS) if _report_story(item)]
     print("📥 Fetching index, sector and macro ETF quotes...")
     snapshot["overview"] = fetch_market_overview(snapshot["stocks"])
 
