@@ -1,6 +1,12 @@
 {
  "reports": [
   {
+   "id": "2026-12-23-after-market",
+   "date": "2026-12-23",
+   "session": "after-market",
+   "file": "reports/2026-12-23-after-market.json"
+  },
+  {
    "id": "2026-12-22-after-market",
    "date": "2026-12-22",
    "session": "after-market",
